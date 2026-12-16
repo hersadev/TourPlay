@@ -32,7 +32,7 @@ export function UnitScreen({ id }: { id: string }) {
       </section>
 
       <h2 className="station-group">
-        <span aria-hidden="true">🌍</span> Inglés del sector <span className="muted small">· vale en cualquier destino</span>
+        <span aria-hidden="true">🌍</span> {unit.skill ? 'Para cualquier sector' : 'Inglés del sector'} <span className="muted small">· vale en cualquier destino</span>
       </h2>
       <Stations unit={unit} lessons={unit.lessons} progress={progress} />
 
@@ -48,7 +48,7 @@ export function UnitScreen({ id }: { id: string }) {
       <button type="button" className="due-card" onClick={() => navigate(`/glosario/${unit.sector}`)}>
         <span aria-hidden="true">📖</span>
         <span className="grow">
-          <strong>Glosario del sector</strong>
+          <strong>{unit.skill ? 'Glosario' : 'Glosario del sector'}</strong>
           <span className="muted small"> · {terms} términos</span>
         </span>
         <span aria-hidden="true">›</span>

@@ -12,6 +12,10 @@ export function Home() {
   const days = streak(progress.days);
   const r = rank(progress.xp);
   const list = orderedUnits(progress.profile);
+  const groups = [
+    { title: 'Sectores', units: list.filter((u) => !u.skill) },
+    { title: 'Para cualquier sector', units: list.filter((u) => u.skill) },
+  ];
 
   return (
     <div className="page">
@@ -33,7 +37,7 @@ export function Home() {
         <p className="hero-kicker">{r.title}</p>
         <h1>Inglés profesional para turismo</h1>
         <p className="muted">
-          Museos, golf, cruceros, playa, restauración, hotel y fiestas: el inglés que usarás con tus clientes. Lecciones locales:{' '}
+          Del mostrador de turismo al congreso, pasando por el golf, los cruceros o la bodega: el inglés que usarás con tus clientes. Lecciones locales:{' '}
           {progress.packs.map((id) => packMeta(id)?.name).filter(Boolean).join(' y ')}.
         </p>
       </section>
@@ -70,29 +74,33 @@ export function Home() {
         </button>
       )}
 
-      <h2 className="section-title">Sectores</h2>
-      <div className="units">
-        {list.map((u) => {
-          const { done, total } = unitProgress(progress, u);
-          const mine = progress.profile.includes(u.sector);
-          return (
-            <button key={u.id} type="button" className="unit-card" style={unitStyle(u.color)} onClick={() => navigate(`/destino/${u.id}`)}>
-              <span className="unit-band" aria-hidden="true">
-                <span className="unit-icon">{u.icon}</span>
-              </span>
-              <span className="unit-text">
-                <span className="unit-place">
-                  {sectorNames[u.sector]}
-                  {mine && <span className="tag">Tu sector</span>}
-                </span>
-                <span className="unit-title">{u.title}</span>
-                <span className="unit-meta">{unitComplete(progress, u) ? '✓ Sellado' : `${done}/${total} lecciones`}</span>
-                <ProgressBar value={done / total} color={u.color} />
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      {groups.map((g) => (
+        <section key={g.title}>
+          <h2 className="section-title">{g.title}</h2>
+          <div className="units">
+            {g.units.map((u) => {
+              const { done, total } = unitProgress(progress, u);
+              const mine = progress.profile.includes(u.sector);
+              return (
+                <button key={u.id} type="button" className="unit-card" style={unitStyle(u.color)} onClick={() => navigate(`/destino/${u.id}`)}>
+                  <span className="unit-band" aria-hidden="true">
+                    <span className="unit-icon">{u.icon}</span>
+                  </span>
+                  <span className="unit-text">
+                    <span className="unit-place">
+                      {sectorNames[u.sector]}
+                      {mine && <span className="tag">Tu sector</span>}
+                    </span>
+                    <span className="unit-title">{u.title}</span>
+                    <span className="unit-meta">{unitComplete(progress, u) ? '✓ Sellado' : `${done}/${total} lecciones`}</span>
+                    <ProgressBar value={done / total} color={u.color} />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }

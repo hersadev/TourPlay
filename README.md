@@ -7,10 +7,10 @@ contadas como lo haría un guía. Se instala como app desde el navegador y funci
 
 El contenido tiene dos capas:
 
-- **Inglés del sector (núcleo).** Nueve sectores con frases que valen en cualquier destino:
-  *«The cathedral is a five-minute walk from here»*, *«Have you booked a tee time?»*, *«All
-  aboard time is half past five»*. No nombran ningún lugar concreto.
-- **Paquetes de destino.** Cada destino añade a cada sector sus lecciones locales, un juego de rol
+- **Inglés del sector (núcleo).** Catorce sectores y tres habilidades transversales con frases
+  que valen en cualquier destino: *«The cathedral is a five-minute walk from here»*, *«Have you
+  booked a tee time?»*, *«All aboard time is half past five»*. No nombran ningún lugar concreto.
+- **Paquetes de destino.** Cada destino añade a cada sector (no a las habilidades) sus lecciones locales, un juego de rol
   con un turista y sus curiosidades. Se elige en la bienvenida (y se cambia o se combina desde el
   Perfil, por ejemplo para un guía que trabaja en dos provincias). Cada paquete se descarga
   aparte, solo si se ha elegido.
@@ -29,10 +29,23 @@ locales; al terminarlo todo se gana su sello.
 | 🍷 Gastronomía y restauración | Tomar nota, explicar un plato, vinos y productos | Platos murcianos, vinos con DO · una mesa en Murcia |
 | 🛎️ Recepción de hotel | Check-in, quejas, traslados, fianzas | Alojarse en la Región · llegada tarde |
 | 🎉 Fiestas y tradiciones | Peregrinaciones, desfiles, Semana Santa, fórmulas de guía | Caravaca, Lorca, Cieza, Bando de la Huerta · guía en el Bando |
+| 🥾 Senderismo y turismo activo | Rutas, kayak y bici, seguridad en la naturaleza | Sierra Espuña, Almadenes, la Vía Verde · una ruta por Espuña |
+| 🍇 Enoturismo y turismo rural | Visita a una bodega, casas rurales, productos de la tierra | DO Jumilla, Yecla y Bullas, Valle de Ricote · visita a una bodega |
+| 🚆 Transporte | Aeropuerto, coches de alquiler y taxis, trenes y autobuses | AVE, tranvía, tren a Los Nietos · un coche en Corvera |
+| ⛑️ Emergencias y salud | Farmacia, médico y urgencias, robos y documentos | Calor, hospitales y farmacias · una cartera robada |
+| 🎤 Congresos y eventos (MICE) | Acreditación, salas y técnica, catering e incentivos | Víctor Villegas y El Batel · visita de inspección |
 
-El núcleo tiene 27 lecciones, 162 frases y 54 situaciones; el paquete de Murcia, 21 lecciones
-(12 de frases y 9 juegos de rol), 68 frases, 25 situaciones y 18 curiosidades. El glosario tiene
-151 términos, falsos amigos incluidos.
+Y tres habilidades para cualquier sector, solo con núcleo:
+
+| Habilidad | Qué se practica |
+|---|---|
+| ☎️ Teléfono y reservas | Atender y pasar llamadas, deletrear con el alfabeto internacional (*B for Bravo*), fechas y precios, confirmar y cancelar |
+| ✉️ Escrito profesional | Correos a clientes, responder reseñas buenas y malas, carteles y descripciones para webs |
+| 🤝 Quejas difíciles y ventas | Calmar a un cliente enfadado, compensar, ofrecer extras sin presionar y *small talk* |
+
+El núcleo tiene 51 lecciones, 306 frases y 102 situaciones; el paquete de Murcia, 31 lecciones
+(17 de frases y 14 juegos de rol), 93 frases, 35 situaciones y 20 curiosidades. El glosario tiene
+253 términos, falsos amigos incluidos.
 
 ```bash
 npm install
@@ -94,7 +107,7 @@ precache del service worker: se descarga al elegirlo y desde entonces queda en c
 `npm run verify` comprueba, entre otras cosas, que el término técnico de cada frase aparece en
 ella, que ninguna opción incorrecta coincide con la buena, que todas las sesiones generadas se
 pueden resolver, que **ninguna frase del núcleo nombra un lugar** de la lista `placeNames` de
-algún paquete, que **cada paquete cubre los nueve sectores** y que la migración de v1 lleva cada
+algún paquete, que **cada paquete cubre todos los sectores** (y ninguna habilidad transversal) y que la migración de v1 lleva cada
 frase y lección a una que existe.
 
 ## Despliegue

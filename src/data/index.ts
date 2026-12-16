@@ -14,9 +14,22 @@ import { heritage } from './units/heritage';
 import { hotel } from './units/hotel';
 import { info } from './units/info';
 import { museum } from './units/museum';
+import { transport } from './units/transport';
+import { health } from './units/health';
+import { rural } from './units/rural';
+import { active } from './units/active';
+import { mice } from './units/mice';
+import { phone } from './units/phone';
+import { writing } from './units/writing';
+import { sales } from './units/sales';
 
-/** La ruta, en el orden recomendado para quien no elige sector. */
-export const units: Unit[] = [info, heritage, cruise, museum, golf, beach, food, hotel, fiesta];
+/** La ruta, en el orden recomendado para quien no elige sector: los sectores y luego las habilidades. */
+export const units: Unit[] = [
+  info, heritage, cruise, museum, golf, beach, active, food, rural, hotel, transport, health, fiesta, mice,
+  phone, sales, writing,
+];
+export const sectorUnits = units.filter((u) => !u.skill);
+export const skillUnits = units.filter((u) => u.skill);
 
 export const sectorNames: Record<Sector, string> = {
   info: 'Información turística',
@@ -28,6 +41,14 @@ export const sectorNames: Record<Sector, string> = {
   food: 'Restauración',
   hotel: 'Hotel',
   fiesta: 'Fiestas y tradiciones',
+  transport: 'Transporte',
+  health: 'Emergencias y salud',
+  rural: 'Enoturismo y turismo rural',
+  active: 'Turismo activo',
+  mice: 'Congresos y eventos',
+  phone: 'Teléfono y reservas',
+  writing: 'Escrito profesional',
+  sales: 'Quejas y ventas',
 };
 
 // ---------- Paquetes cargados ----------

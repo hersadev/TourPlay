@@ -11,7 +11,15 @@ export type Sector =
   | 'beach'
   | 'food'
   | 'hotel'
-  | 'fiesta';
+  | 'fiesta'
+  | 'transport'
+  | 'health'
+  | 'rural'
+  | 'active'
+  | 'mice'
+  | 'phone'
+  | 'writing'
+  | 'sales';
 
 /** Registro de una frase: lo formal es lo habitual al atender a un cliente. */
 export type Register = 'formal' | 'neutral' | 'informal';
@@ -86,6 +94,11 @@ export interface Unit {
   icon: string;
   color: string;
   intro: string;
+  /**
+   * Habilidad transversal (teléfono, escrito, quejas y ventas): vale igual en todas partes, así
+   * que los paquetes de destino no le añaden lecciones locales.
+   */
+  skill?: boolean;
   lessons: Lesson[];
 }
 
@@ -104,7 +117,8 @@ export interface PackMeta {
  * curiosidades de la zona. Se carga aparte, solo si se elige.
  */
 export interface Pack extends PackMeta {
-  lessons: Record<Sector, Lesson[]>;
+  /** Una entrada por sector (todos menos las habilidades transversales). */
+  lessons: Partial<Record<Sector, Lesson[]>>;
   curiosities: Curiosity[];
   /**
    * Nombres propios de la zona. verify comprueba que ninguno aparece en el núcleo, que debe

@@ -2,7 +2,7 @@
  * Valida el contenido y simula sesiones y un recorrido completo.
  * Uso: npm run verify (sale con código 1 si algo falla).
  */
-import { allLessons, allPhrases, curiositiesOf, findLesson, findPhrase, glossary, loadedPack, loadPacks, packList, units, unitLessons } from '../src/data';
+import { allLessons, allPhrases, curiositiesOf, findLesson, findPhrase, glossary, loadedPack, loadPacks, packList, sectorUnits, units, unitLessons } from '../src/data';
 import { checkTyped, matchesPhrase, normalize, words } from '../src/engine/answer';
 import { addDays, streak } from '../src/engine/dates';
 import { MIGRATION_V2 } from '../src/engine/migrate';
@@ -56,7 +56,10 @@ for (const meta of packList) {
   if (pack.id !== meta.id || pack.name !== meta.name) fail(`${meta.id}: los datos del paquete no coinciden con su ficha`);
   if (!/^#[0-9a-f]{6}$/i.test(pack.color)) fail(`${pack.id}: color no válido`);
   if (pack.placeNames.length < 5) fail(`${pack.id}: lista de nombres propios demasiado corta`);
-  for (const u of units) {
+  for (const u of units.filter((x) => x.skill)) {
+    if (pack.lessons[u.sector]?.length) fail(`${pack.id}: ${u.id} es una habilidad transversal y no lleva lecciones locales`);
+  }
+  for (const u of sectorUnits) {
     const own = pack.lessons[u.sector] ?? [];
     if (!own.length) {
       fail(`${pack.id}: no cubre el sector ${u.id}`);
@@ -66,8 +69,8 @@ for (const meta of packList) {
     if (own[own.length - 1].kind !== 'roleplay') fail(`${pack.id}/${u.id}: debería acabar en un juego de rol`);
   }
   for (const c of pack.curiosities) if (!c.id.startsWith(pack.id + '-')) fail(`${c.id}: la curiosidad no lleva el id de su paquete`);
-  if (!units.every((u) => pack.curiosities.some((c) => c.sector === u.sector))) {
-    const missing = units.filter((u) => !pack.curiosities.some((c) => c.sector === u.sector)).map((u) => u.id);
+  if (!sectorUnits.every((u) => pack.curiosities.some((c) => c.sector === u.sector))) {
+    const missing = sectorUnits.filter((u) => !pack.curiosities.some((c) => c.sector === u.sector)).map((u) => u.id);
     console.warn(`  aviso: ${pack.id} no tiene curiosidades de ${missing.join(', ')}`);
   }
 }

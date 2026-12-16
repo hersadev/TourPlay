@@ -348,4 +348,42 @@ export const curiosities: Curiosity[] = [
       wrong: ['The buses are too expensive', 'The ship stops inside the theatre'],
     },
   },
+  {
+    id: 'murcia-late-phylloxera',
+    place: 'Jumilla',
+    sector: 'rural',
+    title: 'La plaga que llegó tarde',
+    en: "Here's a story that wine lovers enjoy. In the late nineteenth century, a tiny insect called phylloxera destroyed most of the vineyards in France. Jumilla was lucky: its vines survived, and French merchants came here to buy wine. The insect did arrive in the end, but not until 1989, about a century later, and the vineyards had to be replanted on resistant roots.",
+    es: 'Una historia que encanta a los aficionados al vino. A finales del siglo XIX, un insecto diminuto, la filoxera, destruyó la mayoría de los viñedos de Francia. Jumilla tuvo suerte: sus cepas sobrevivieron y los comerciantes franceses venían aquí a comprar vino. La plaga acabó llegando, pero no hasta 1989, casi un siglo después, y hubo que replantar los viñedos sobre raíces resistentes.',
+    words: [
+      { en: 'vineyard', es: 'viñedo' },
+      { en: 'vine', es: 'cepa, vid' },
+      { en: 'merchant', es: 'comerciante' },
+      { en: 'to replant', es: 'replantar' },
+    ],
+    question: {
+      q: 'When did phylloxera finally reach Jumilla?',
+      answer: 'In 1989',
+      wrong: ['In the late nineteenth century', 'It never arrived'],
+    },
+  },
+  {
+    id: 'murcia-planted-forest',
+    place: 'Sierra Espuña',
+    sector: 'active',
+    title: 'Un bosque plantado a mano',
+    en: "As you walk through these pine forests, it's hard to believe they were planted by people. At the end of the nineteenth century, these mountains were almost bare, and heavy rain caused terrible floods in the valleys below. A forestry engineer called Ricardo Codorníu led a huge project to replant them. Today Sierra Espuña is one of the greenest places in the Region, and Codorníu is remembered as 'the apostle of the tree'.",
+    es: 'Al caminar por estos pinares, cuesta creer que los plantara la gente. A finales del siglo XIX, estas montañas estaban casi peladas y las lluvias fuertes provocaban terribles inundaciones en los valles. Un ingeniero de montes, Ricardo Codorníu, dirigió un enorme proyecto para repoblarlas. Hoy Sierra Espuña es uno de los lugares más verdes de la Región, y a Codorníu se le recuerda como «el apóstol del árbol».',
+    words: [
+      { en: 'pine forest', es: 'pinar' },
+      { en: 'bare', es: 'pelado, sin vegetación' },
+      { en: 'flood', es: 'inundación' },
+      { en: 'forestry engineer', es: 'ingeniero de montes' },
+    ],
+    question: {
+      q: 'What was the problem before the mountains were replanted?',
+      answer: 'Heavy rain caused floods',
+      wrong: ['There was no water', 'Too many tourists'],
+    },
+  },
 ];

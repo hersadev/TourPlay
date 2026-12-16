@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { packList, sectorNames, units } from '../data';
+import { packList, sectorNames, sectorUnits } from '../data';
 import { useStore } from '../state/store';
 import type { Sector } from '../types';
 
@@ -26,7 +26,7 @@ export function Onboarding({ editing = false, onDone }: { editing?: boolean; onD
           <p className="lead">Inglés profesional para trabajar en turismo.</p>
           <ul className="onb-points">
             <li>
-              <strong>Frases técnicas</strong> de oficina de turismo, museos, golf, cruceros, playa, restauración y hotel, que valen en cualquier destino.
+              <strong>Frases técnicas</strong> de 14 sectores, del museo al congreso pasando por el golf, los cruceros o la bodega, que valen en cualquier destino. Y teléfono, escrito y quejas para todos.
             </li>
             <li>
               <strong>Situaciones reales</strong> con turistas: elige la respuesta profesional y aprende por qué las demás no valen.
@@ -74,7 +74,7 @@ export function Onboarding({ editing = false, onDone }: { editing?: boolean; onD
         <h2>{editing ? 'Tus sectores' : '¿En qué sector?'}</h2>
         <p className="muted small">Pondremos tus sectores primero. Puedes elegir varios o ninguno, y cambiarlo cuando quieras.</p>
         <div className="sector-grid">
-          {units.map((u) => (
+          {sectorUnits.map((u) => (
             <button
               key={u.sector}
               type="button"
