@@ -2,14 +2,15 @@ import { useMemo } from 'react';
 import { findLesson, nextInUnit, unitLessons } from '../data';
 import { isUnlocked } from '../engine/progress';
 import { buildLesson } from '../engine/session';
-import { speechSupported } from '../services/speech';
+import { hasEnglishVoice } from '../services/speech';
 import { goBack, navigate, Redirect } from '../state/router';
 import { useStore } from '../state/store';
 import { Session } from './Session';
 
 export function LessonRoute({ id }: { id: string }) {
   const { progress } = useStore();
-  const voice = speechSupported();
+  // Ejercicios de escuchar solo con voz inglesa y el audio puesto (si falta al dibujarlos, se leen).
+  const voice = hasEnglishVoice() && progress.settings.sound;
   const found = findLesson(id);
   // La sesión se arma una vez al entrar: si cambiara a mitad (al llegar las voces), se perdería.
   const exercises = useMemo(() => (found ? buildLesson(found.lesson, found.unit, { speech: voice }) : []), [id]);

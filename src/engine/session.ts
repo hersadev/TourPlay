@@ -196,19 +196,14 @@ export function buildRoleplay(lesson: Lesson, rnd: () => number = Math.random): 
 
 function chat(lesson: Lesson, rnd: () => number): Exercise[] {
   const rp = lesson.roleplay!;
-  let lastNpc = '';
   return rp.turns.map((t): Exercise => {
-    if ('npc' in t) {
-      lastNpc = t.npc;
-      return { type: 'turn-npc', text: t.npc, es: t.es, partner: rp.partner };
-    }
+    if ('npc' in t) return { type: 'turn-npc', text: t.npc, es: t.es, partner: rp.partner };
     return {
       type: 'turn-me',
       answer: t.me.answer,
       options: shuffle([t.me.answer, ...t.me.wrong], rnd),
       hint: t.me.hint,
       partner: rp.partner,
-      prompt: lastNpc,
     };
   });
 }
@@ -225,9 +220,17 @@ export function buildSituations(items: Respond[], rnd: () => number = Math.rando
   return shuffle(items, rnd).map((r) => respond(r, rnd));
 }
 
-/** El mismo ejercicio para volver a intentarlo al final, con las opciones en otro orden. */
-export function retry(ex: Exercise, rnd: () => number = Math.random): Exercise {
+/**
+ * El mismo ejercicio para volver a intentarlo, con las opciones en otro orden. De las parejas
+ * vuelven solo las que se han cruzado (`missed`, en inglés), y al menos dos.
+ */
+export function retry(ex: Exercise, rnd: () => number = Math.random, missed: readonly string[] = []): Exercise {
   switch (ex.type) {
+    case 'match': {
+      const again = ex.pairs.filter((p) => missed.includes(p.en));
+      for (const p of shuffle(ex.pairs, rnd)) if (again.length < 2 && !again.includes(p)) again.push(p);
+      return { ...ex, pairs: again };
+    }
     case 'choose-en':
     case 'choose-es':
     case 'listen':

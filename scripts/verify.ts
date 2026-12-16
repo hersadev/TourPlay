@@ -15,7 +15,7 @@ import { addDays, streak } from '../src/engine/dates';
 import { MIGRATION_V2 } from '../src/engine/migrate';
 import { emptyProgress, isUnlocked, nextUp, parseBackup, rank, unitComplete } from '../src/engine/progress';
 import { seeded } from '../src/engine/random';
-import { buildDictation, buildLesson, buildReview, buildSituations, isScored, withGap } from '../src/engine/session';
+import { buildDictation, buildLesson, buildReview, buildSituations, isScored, retry, withGap } from '../src/engine/session';
 import { schedule } from '../src/engine/srs';
 import type { Exercise, Lesson, Progress, Unit } from '../src/types';
 
@@ -421,6 +421,19 @@ for (let seed = 1; seed <= 25; seed++) {
   const all = allPhrases().map((phrase) => ({ phrase, unit: findPhrase(phrase.id)!.unit }));
   buildReview(all, { speech: true, rnd: seeded(seed) }).forEach((e, i) => checkExercise(e, `repaso#${i}`));
   buildSituations(lessons.flatMap((l) => l.respond ?? []), seeded(seed)).forEach((e, i) => checkExercise(e, `simulacro#${i}`));
+}
+
+// ---------- Repetir las parejas ----------
+{
+  const m = lessons.map((l) => buildLesson(l, findLesson(l.id)!.unit, { speech: false, rnd: seeded(1) }).find((e) => e.type === 'match')).find((e) => !!e);
+  if (!m || m.type !== 'match') fail('parejas: ninguna lección tiene parejas');
+  else {
+    const crossed = [m.pairs[0].en, m.pairs[2].en];
+    const again = retry(m, seeded(1), crossed);
+    if (again.type !== 'match' || again.pairs.map((p) => p.en).sort().join() !== [...crossed].sort().join()) fail('parejas: la repetición no trae solo las cruzadas');
+    const none = retry(m, seeded(1), []);
+    if (none.type !== 'match' || none.pairs.length !== 2) fail('parejas: la repetición debe traer al menos dos');
+  }
 }
 
 // ---------- Recorrido completo ----------

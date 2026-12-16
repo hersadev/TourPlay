@@ -7,7 +7,7 @@ import { americanWords, checkSentence, checkTyped, matchesPhrase } from '../engi
 import { checkNumber } from '../engine/numbers';
 import { shuffle } from '../engine/random';
 import { withGap } from '../engine/session';
-import { speak, speechSupported, useEnglishVoice } from '../services/speech';
+import { speak, useEnglishVoice } from '../services/speech';
 import { useStore } from '../state/store';
 import type { Exercise } from '../types';
 import { Speak } from './ui';
@@ -20,6 +20,8 @@ export interface CheckResult {
   american?: string[];
   /** Fallos en el ejercicio de parejas. */
   mistakes?: number;
+  /** Los términos ingleses de las parejas que se han cruzado, para repetir solo esas. */
+  missed?: string[];
   /** Lo que se escribió, cuando ayuda a ver el fallo (dictado). */
   typed?: string;
   /** Lo que entendió el reconocimiento de voz, si se contestó hablando. */
@@ -34,8 +36,14 @@ interface Props<E extends Exercise = Exercise> {
 
 type Of<T extends Exercise['type']> = Extract<Exercise, { type: T }>;
 
+/** Fallos que se perdonan en las parejas: uno se escapa con el dedo. */
+export const MATCH_TOLERANCE = 1;
+
 export function ExerciseView(props: Props) {
   const { ex } = props;
+  const voice = useListenable();
+  // Sin voz inglesa (o con el audio quitado) no se puede escuchar: se elige la frase leyendo el español.
+  if (ex.type === 'listen' && !voice) return <Choice {...props} ex={{ ...ex, type: 'choose-en' }} />;
   switch (ex.type) {
     case 'intro':
       return <Intro {...(props as Props<Of<'intro'>>)} />;
@@ -68,6 +76,12 @@ export function ExerciseView(props: Props) {
 /** Botón principal del ejercicio, fijo abajo. */
 export function Foot({ children }: { children: React.ReactNode }) {
   return <footer className="ex-foot">{children}</footer>;
+}
+
+/** Si se puede hacer un ejercicio de escuchar: hay voz inglesa y el audio está activado. */
+function useListenable(): boolean {
+  const { progress } = useStore();
+  return useEnglishVoice() && progress.settings.sound;
 }
 
 // ---------- Presentación ----------
@@ -435,7 +449,7 @@ function TypeFull({ ex, locked, onCheck }: Props<Of<'type-full'>>) {
 function Dictation({ ex, locked, onCheck }: Props<Of<'dictation'>>) {
   const [value, setValue] = useState('');
   const { progress } = useStore();
-  const voice = useEnglishVoice() && speechSupported() && progress.settings.sound;
+  const voice = useListenable();
   const { item } = ex;
   useEffect(() => {
     if (voice) void speak(item.say);
@@ -536,6 +550,8 @@ function Match({ ex, locked, onCheck }: Props<Of<'match'>>) {
   const [done, setDone] = useState<string[]>([]);
   const [wrong, setWrong] = useState<string | null>(null);
   const [mistakes, setMistakes] = useState(0);
+  // Las parejas que se han cruzado: el término tocado y el dueño de la traducción equivocada.
+  const [missed, setMissed] = useState<string[]>([]);
 
   useEffect(() => {
     if (!en || !es) return;
@@ -543,9 +559,11 @@ function Match({ ex, locked, onCheck }: Props<Of<'match'>>) {
     if (ok) {
       const next = [...done, en];
       setDone(next);
-      if (next.length === ex.pairs.length) onCheck({ correct: mistakes === 0, mistakes });
+      if (next.length === ex.pairs.length) onCheck({ correct: mistakes <= MATCH_TOLERANCE, mistakes, missed });
     } else {
+      const owner = ex.pairs.find((p) => p.es === es)?.en;
       setMistakes((m) => m + 1);
+      setMissed((m) => [...new Set([...m, en, ...(owner ? [owner] : [])])]);
       setWrong(en + '|' + es);
       setTimeout(() => setWrong(null), 500);
     }

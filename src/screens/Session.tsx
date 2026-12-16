@@ -1,6 +1,7 @@
 /**
  * Una sesión de ejercicios: lección, juego de rol, repaso o simulacro. Lo que se falla a la
- * primera vuelve al final una vez; la nota cuenta solo los primeros intentos.
+ * primera vuelve al final una vez, salvo un turno del juego de rol, que se repite enseguida para
+ * no romper la conversación. La nota cuenta solo los primeros intentos.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ExerciseView, Foot, highlight, type CheckResult } from '../components/Exercises';
@@ -17,6 +18,8 @@ export type SessionMode = 'lesson' | 'roleplay' | 'review' | 'situations' | 'dic
 interface Entry {
   ex: Exercise;
   retry: boolean;
+  /** Se falló a la primera y lo sigue su repetición (los turnos del juego de rol). */
+  failed?: boolean;
 }
 
 interface Props {
@@ -55,7 +58,8 @@ export function Session({ title, exercises, mode, color, lessonId, stamp, onExit
     const p = phraseOf(ex);
     if (!entry.retry) {
       if (r.correct) setFirstRight((n) => n + 1);
-      else setQueue((q) => [...q, { ex: retry(ex), retry: true }]);
+      else if (ex.type === 'turn-me') setQueue((q) => [...q.slice(0, i), { ...q[i], failed: true }, { ex: retry(ex), retry: true }, ...q.slice(i + 1)]);
+      else setQueue((q) => [...q, { ex: retry(ex, Math.random, r.missed), retry: true }]);
       if (p) phraseResults.current[p.id] = (phraseResults.current[p.id] ?? true) && r.correct;
     }
     if (r.correct && p && ex.type !== 'choose-es' && ex.type !== 'listen') void speak(p.en);
@@ -100,18 +104,33 @@ export function Session({ title, exercises, mode, color, lessonId, stamp, onExit
           <ExerciseView ex={entry.ex} locked={!!result} onCheck={check} />
         )}
       </main>
-      {result && <Feedback ex={entry.ex} r={result} onNext={advance} variety={progress.settings.variety} />}
+      {result && <Feedback ex={entry.ex} r={result} again={!entry.retry} onNext={advance} variety={progress.settings.variety} />}
     </div>
   );
 }
 
 // ---------- Corrección ----------
 
-function Feedback({ ex, r, onNext, variety }: { ex: Exercise; r: CheckResult; onNext: () => void; variety: Variety }) {
+/** `again`: lo fallado volverá (no se repite lo que ya era una repetición). */
+function Feedback({ ex, r, again, onNext, variety }: { ex: Exercise; r: CheckResult; again: boolean; onNext: () => void; variety: Variety }) {
   const solution = solutionOf(ex);
   const explain = ex.type === 'respond' ? ex.item.why : ex.type === 'formalize' ? ex.phrase.note : null;
   const alwaysShow = ex.type === 'gap' || ex.type === 'type-gap' || ex.type === 'respond' || ex.type === 'dictation' || ex.type === 'formalize';
-  const good = r.correct ? (r.typo ? 'Casi perfecto' : ex.type === 'match' ? '¡Todas bien!' : pick(PRAISE)) : ex.type === 'match' ? `Hecho, con ${r.mistakes} fallo${r.mistakes === 1 ? '' : 's'}` : ex.type === 'order' ? 'No es ese orden' : ex.type === 'dictation' ? 'No es ese número' : 'No es esa';
+  const good = r.correct
+    ? r.typo
+      ? 'Casi perfecto'
+      : ex.type === 'match'
+        ? r.mistakes
+          ? 'Bien, con un fallo'
+          : '¡Todas bien!'
+        : pick(PRAISE)
+    : ex.type === 'match'
+      ? `Hecho, con ${r.mistakes} fallos`
+      : ex.type === 'order'
+        ? 'No es ese orden'
+        : ex.type === 'dictation'
+          ? 'No es ese número'
+          : 'No es esa';
   return (
     <div className={`feedback ${r.correct ? 'ok' : 'bad'}`} role="status">
       <div className="feedback-inner">
@@ -135,6 +154,8 @@ function Feedback({ ex, r, onNext, variety }: { ex: Exercise; r: CheckResult; on
           </p>
         )}
         {r.typed && !r.correct && <p className="small">Has escrito «{r.typed}».</p>}
+        {ex.type === 'match' && !r.correct && again && <p className="small">Al final repetirás las que se te han cruzado.</p>}
+        {ex.type === 'turn-me' && !r.correct && again && <p className="small">Ahora contéstale bien para seguir la conversación.</p>}
         {solution && (!r.correct || alwaysShow) && (
           <p className="feedback-solution" lang="en">
             {!r.correct && <span className="muted small">Solución: </span>}
@@ -197,8 +218,8 @@ function solutionOf(ex: Exercise): React.ReactNode {
 function Chat({ queue, i, locked, onCheck }: { queue: Entry[]; i: number; locked: boolean; onCheck: (r: CheckResult) => void }) {
   const current = queue[i].ex as Extract<Exercise, { type: 'turn-npc' | 'turn-me' }>;
   const partner = current.partner;
-  // El hilo hasta aquí: lo que dijo el turista y lo que se contestó bien (sin las repeticiones).
-  const history = queue.slice(0, i).filter((e) => !e.retry && (e.ex.type === 'turn-npc' || e.ex.type === 'turn-me'));
+  // El hilo hasta aquí: lo que dijo el turista y tus respuestas (un turno fallado, ya en su repetición).
+  const history = queue.slice(0, i).filter((e) => e.ex.type === 'turn-npc' || (e.ex.type === 'turn-me' && !e.failed));
   const endRef = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const { progress } = useStore();
@@ -228,7 +249,6 @@ function Chat({ queue, i, locked, onCheck }: { queue: Entry[]; i: number; locked
           <NpcBubble text={current.text} es={current.es} partner={partner} fresh />
         ) : (
           <>
-            {queue[i].retry && <NpcBubble text={current.prompt} es="" partner={partner} />}
             <p className="ex-kicker">Tu turno · {current.hint}</p>
             {spoken && !locked ? (
               <SpokenTurn

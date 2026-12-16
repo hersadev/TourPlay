@@ -146,11 +146,17 @@ export function speak(text: string, opts: SpeakOptions = {}): Promise<void> {
 
 export const speechSupported = () => supported;
 
+/**
+ * Si hay alguna voz inglesa. Que exista la síntesis de voz no basta: hay dispositivos que solo
+ * traen voces de su idioma, y con ellas no se puede hacer un ejercicio de escuchar.
+ */
+export const hasEnglishVoice = () => reference().f !== null;
+
 /** Si hay voz inglesa de referencia (se actualiza al cargar las voces o cambiar la variante). */
 export function useEnglishVoice(): boolean {
-  const [ok, setOk] = useState(() => reference().f !== null);
+  const [ok, setOk] = useState(hasEnglishVoice);
   useEffect(() => {
-    const l = () => setOk(reference().f !== null);
+    const l = () => setOk(hasEnglishVoice());
     listeners.add(l);
     l();
     return () => {

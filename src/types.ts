@@ -265,7 +265,7 @@ export type Exercise =
   | { type: 'respond'; item: Respond; options: string[] }
   | { type: 'match'; pairs: { en: string; es: string }[] }
   | { type: 'turn-npc'; text: string; es: string; partner: Partner }
-  | { type: 'turn-me'; answer: string; options: string[]; hint: string; partner: Partner; prompt: string };
+  | { type: 'turn-me'; answer: string; options: string[]; hint: string; partner: Partner };
 
 /** Una línea de un diálogo para ordenar: la dice el cliente o tú. */
 export interface DialogueLine {

@@ -4,7 +4,7 @@ import { findPhrase, respondsOf, units } from '../data';
 import { dueIds, isDone, learnedIds, lessonsOf, masteredCount } from '../engine/progress';
 import { sample } from '../engine/random';
 import { buildDictation, buildReview, buildSituations } from '../engine/session';
-import { speechSupported } from '../services/speech';
+import { hasEnglishVoice } from '../services/speech';
 import { goBack, navigate } from '../state/router';
 import { useStore } from '../state/store';
 import type { Progress, Respond } from '../types';
@@ -97,7 +97,7 @@ export function Review() {
 
 export function ReviewSession({ kind }: { kind: 'frases' | 'libre' | 'situaciones' | 'dictado' }) {
   const { progress } = useStore();
-  const voice = speechSupported();
+  const voice = hasEnglishVoice() && progress.settings.sound;
   const exercises = useMemo(() => {
     if (kind === 'situaciones') return buildSituations(sample(doneSituations(progress), SITUATIONS_SIZE));
     if (kind === 'dictado') return buildDictation(DICTATION_SIZE);
