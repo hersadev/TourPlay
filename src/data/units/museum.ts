@@ -1,0 +1,182 @@
+import type { Unit } from '../../types';
+import { ph } from '../helpers';
+
+export const museum: Unit = {
+  id: 'museum',
+  sector: 'museum',
+  place: 'Murcia y Cartagena',
+  title: 'Museos',
+  icon: '🖼️',
+  color: '#80570c',
+  intro:
+    'Taquilla, normas de sala y cómo presentar colecciones: el Museo Salzillo, el ARQUA, el Arqueológico de Murcia o el Museo de la Ciencia y el Agua.',
+  lessons: [
+    {
+      id: 'museum-1',
+      title: 'En taquilla',
+      goal: 'Entradas, descuentos, consigna y audioguías',
+      kind: 'learn',
+      phrases: [
+        ph('museum-1-1', 'There is a reduced rate for students and over-sixty-fives.', 'Hay tarifa reducida para estudiantes y mayores de sesenta y cinco.', 'reduced rate',
+          'También se dice «concession» en el Reino Unido: «Are you entitled to a concession?».'),
+        ph('museum-1-2', 'Large bags must be left in the cloakroom.', 'Las bolsas grandes deben dejarse en la consigna.', 'cloakroom',
+          'El «cloakroom» es el guardarropa; si son taquillas con llave, «lockers».'),
+        ph('museum-1-3', 'Audio guides are available in English, French and German.', 'Hay audioguías en inglés, francés y alemán.', 'Audio guides',
+          '«Available» es la palabra clave de taquilla: «Tickets are available online».'),
+        ph('museum-1-4', 'Last admission is forty-five minutes before closing.', 'La última entrada es cuarenta y cinco minutos antes del cierre.', 'Last admission',
+          '«Admission» es la entrada o el acceso; «admission fee», el precio de la entrada.'),
+        ph('museum-1-5', 'Photography is allowed, but no flash, please.', 'Se pueden hacer fotos, pero sin flash, por favor.', 'flash',
+          '«Allowed» y «permitted» indican que algo está permitido; «not allowed», prohibido.'),
+        ph('museum-1-6', 'Entry to the permanent collection is free.', 'La entrada a la colección permanente es gratuita.', 'permanent collection',
+          '«Free» significa «gratis» y también «libre». «Free entry» o «admission is free».'),
+      ],
+      respond: [
+        {
+          context: 'Una visitante con una mochila enorme se acerca a la taquilla.',
+          npc: 'Can I take my backpack in with me?',
+          npcEs: '¿Puedo entrar con la mochila?',
+          answer: "I'm afraid large bags must be left in the cloakroom. It's free, just over there.",
+          wrong: ['No, you must leave it in the consign.', "No, it's prohibited. Leave it there."],
+          why: '«Consign» es «consignar» o «enviar»: la consigna es «cloakroom» o «left luggage». Y siempre que puedas, ofrece la solución.',
+        },
+        {
+          context: 'Un señor de 70 años pregunta el precio de la entrada.',
+          npc: 'How much is it for a pensioner?',
+          npcEs: '¿Cuánto cuesta para un jubilado?',
+          answer: "There's a reduced rate for over-sixty-fives. It's three euros.",
+          wrong: ['For the old people it costs three euros.', 'The retired pay three euros.'],
+          why: '«Old people» suena brusco. En taquilla se dice «over-sixty-fives», «seniors» o «pensioners».',
+        },
+      ],
+    },
+    {
+      id: 'museum-2',
+      title: 'Presentar una colección',
+      goal: 'Explicar qué hay en cada sala y de qué época es',
+      kind: 'learn',
+      phrases: [
+        ph('museum-2-1', 'This gallery displays Iberian and Roman finds from the region.', 'Esta sala expone hallazgos íberos y romanos de la región.', 'finds',
+          'En un museo, «gallery» es una sala. «Finds» son los hallazgos de una excavación.'),
+        ph('museum-2-2', 'ARQUA is dedicated to underwater archaeology.', 'El ARQUA está dedicado a la arqueología subacuática.', 'underwater archaeology',
+          '«Archaeology» se escribe con «ae» en el Reino Unido y se pronuncia «ar-kee-OL-o-jee».'),
+        ph('museum-2-3', 'Francisco Salzillo was an eighteenth-century Baroque sculptor.', 'Francisco Salzillo fue un escultor barroco del siglo XVIII.', 'Baroque',
+          '«Eighteenth-century» lleva guion cuando va delante del nombre, como adjetivo.'),
+        ph('museum-2-4', 'These figures are carried through the streets during Holy Week.', 'Estas imágenes se sacan en procesión durante la Semana Santa.', 'Holy Week',
+          'Los pasos son «floats» o «processional sculptures», y la Semana Santa, «Holy Week» o «Easter Week».'),
+        ph('museum-2-5', 'The temporary exhibition closes at the end of the month.', 'La exposición temporal cierra a final de mes.', 'temporary exhibition',
+          '«Exhibition» es la exposición; un «exhibit», cada pieza expuesta.'),
+        ph('museum-2-6', 'Please do not touch the exhibits.', 'Por favor, no toquen las piezas.', 'exhibits',
+          'En carteles se usa «Please do not touch»; dicho a una persona, mejor «Please don\'t touch».'),
+      ],
+      respond: [
+        {
+          context: 'Una pareja entra en la sala del Belén de Salzillo.',
+          npc: 'Is all of this the work of one artist?',
+          npcEs: '¿Todo esto es obra de un solo artista?',
+          answer: 'Most of it, yes. Salzillo and his workshop made it in the eighteenth century.',
+          wrong: ['Yes, it was made by Salzillo in the century eighteen.', 'Yes, all is of Salzillo.'],
+          why: 'Los siglos se dicen con ordinal delante: «the eighteenth century». «All is of Salzillo» es un calco: «It\'s all by Salzillo».',
+        },
+        {
+          context: 'Un niño apoya la mano en una vitrina del ARQUA.',
+          npc: 'Mum, look! Can I touch the old boat?',
+          npcEs: '¡Mamá, mira! ¿Puedo tocar el barco antiguo?',
+          answer: "I'm sorry, you can't touch it, but there's a replica you can touch at the end of the room.",
+          wrong: ["Don't touch! It's forbidden!", "No, is very antique, don't touch."],
+          why: 'Con niños, un «no» con alternativa funciona mejor que una orden. Y lo «antique» es de anticuario; un pecio fenicio es «ancient».',
+        },
+      ],
+    },
+    {
+      id: 'museum-3',
+      title: 'Familias y accesibilidad',
+      goal: 'Museos interactivos, visitas guiadas y accesibilidad',
+      kind: 'learn',
+      phrases: [
+        ph('museum-3-1', 'The Science and Water Museum is great for families with children.', 'El Museo de la Ciencia y el Agua es ideal para familias con niños.', 'families',
+          '«Great for» es una manera natural de recomendar algo para un público concreto.'),
+        ph('museum-3-2', 'The Hydraulic Museum is housed in an old mill on the river.', 'El Museo Hidráulico está en un antiguo molino junto al río.', 'housed',
+          '«To be housed in» es «estar instalado en» un edificio.'),
+        ph('museum-3-3', 'The building is fully accessible for wheelchair users.', 'El edificio es totalmente accesible para usuarios de silla de ruedas.', 'wheelchair users',
+          'Habla de la persona, no de la discapacidad: «wheelchair users», no «the disabled».'),
+        ph('museum-3-4', 'Group visits must be booked at least a week in advance.', 'Las visitas en grupo deben reservarse con al menos una semana de antelación.', 'booked',
+          '«To book» es reservar; «booking», la reserva. En EE. UU. es más común «reservation».'),
+        ph('museum-3-5', 'There is a lift to every floor.', 'Hay ascensor a todas las plantas.', 'lift',
+          'Las plantas son «floors». En el Reino Unido, la planta baja es «ground floor» y el «first floor» es la primera.',
+          ['There is an elevator to every floor.']),
+        ph('museum-3-6', 'The gift shop is on your way out.', 'La tienda está a la salida.', 'gift shop',
+          '«On your way out» es «de camino a la salida».'),
+      ],
+      respond: [
+        {
+          context: 'Un profesor de un colegio británico quiere traer a 40 alumnos mañana.',
+          npc: 'Can I bring a school group of forty tomorrow?',
+          npcEs: '¿Puedo traer mañana un grupo escolar de cuarenta?',
+          answer: "I'm afraid group visits must be booked at least a week in advance.",
+          wrong: ['No, you have to reserve with one week of anticipation.', 'Impossible, it is necessary to book before.'],
+          why: '«Anticipation» es «expectación»: con antelación es «in advance». «Impossible» a secas suena tajante.',
+        },
+        {
+          context: 'Una visitante en silla de ruedas está en la planta baja.',
+          npc: 'Is the first floor accessible?',
+          npcEs: '¿Se puede acceder a la primera planta?',
+          answer: "Yes, there's a lift just behind the information desk.",
+          wrong: ["Yes, there's an ascensor at the back.", 'Yes, there is a lift behind of the desk.'],
+          why: '«Behind» no lleva «of»: «behind the desk». Y ascensor es «lift» (británico) o «elevator» (americano).',
+        },
+      ],
+    },
+    {
+      id: 'museum-4',
+      title: 'Taquilla del ARQUA',
+      goal: 'Atender a una pareja jubilada de principio a fin',
+      kind: 'roleplay',
+      roleplay: {
+        scene: 'Museo Nacional de Arqueología Subacuática (ARQUA), en el puerto de Cartagena. Llega Peter con su mujer, ambos jubilados.',
+        partner: { name: 'Peter', from: 'Bristol, Reino Unido', avatar: '👴🏻', voice: 'm' },
+        turns: [
+          { npc: 'Good afternoon. Two tickets, please. We are both retired.', es: 'Buenas tardes. Dos entradas, por favor. Los dos estamos jubilados.' },
+          {
+            me: {
+              answer: 'Good afternoon. Entry is free for pensioners. Could I see some ID, please?',
+              wrong: ['Good afternoon. For old people it is gratis. Your documents?', 'Hello. Give me your identity.'],
+              hint: 'Saluda, di que los jubilados entran gratis y pide un documento.',
+            },
+          },
+          { npc: 'Of course, here are our passports. Is there an audio guide in English?', es: 'Claro, aquí tiene los pasaportes. ¿Hay audioguía en inglés?' },
+          {
+            me: {
+              answer: 'Yes, audio guides are available in English. They are included in the price.',
+              wrong: ['Yes, there are audioguides in English, inclusive.', 'Yes, we have. Is free.'],
+              hint: 'Di que sí hay y que van incluidas.',
+            },
+          },
+          { npc: "Wonderful. What shouldn't we miss?", es: 'Estupendo. ¿Qué no deberíamos perdernos?' },
+          {
+            me: {
+              answer: "Don't miss the Phoenician section. Some of the finds are over two thousand five hundred years old.",
+              wrong: ["You can't lose the Phoenician part, the finds have two thousand five hundred years.", "Don't lose the section Phoenician."],
+              hint: 'Recomienda la sala fenicia y di la antigüedad de las piezas.',
+            },
+          },
+          { npc: 'And can I take my rucksack in?', es: '¿Y puedo entrar con la mochila?' },
+          {
+            me: {
+              answer: "I'm afraid large bags must be left in the lockers, just on your left.",
+              wrong: ['No, you have to leave it in the consign.', 'No, the bags are forbidden.'],
+              hint: 'Dile con cortesía que deje la mochila en las taquillas.',
+            },
+          },
+          { npc: 'No problem. What time do you close?', es: 'Sin problema. ¿A qué hora cierran?' },
+          {
+            me: {
+              answer: 'We close at three today, but last admission is at a quarter past two.',
+              wrong: ['We close at three, but the last entrance is two and quarter.', 'At three. The last enter is at two fifteen.'],
+              hint: 'Di la hora de cierre y la de última entrada.',
+            },
+          },
+        ],
+      },
+    },
+  ],
+};

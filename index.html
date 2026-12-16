@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5efe3" />
+    <script>
+      // Tema antes de pintar nada, para que no se vea un destello claro (ver src/services/theme.ts).
+      (function () {
+        try {
+          var s = (JSON.parse(localStorage.getItem('tourplay:v1') || '{}') || {}).settings || {};
+          var t = s.theme || 'auto';
+          var dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.querySelector('meta[name="theme-color"]').content = dark ? '#10171c' : '#f5efe3';
+        } catch (e) {}
+      })();
+    </script>
+    <meta name="description" content="Inglés profesional para trabajar en turismo en la Región de Murcia: oficina de turismo, museos, golf, cruceros, playa, hostelería y hotel, con ejemplos de Murcia y Cartagena. Gratis, sin registro y sin conexión." />
+    <link rel="canonical" href="https://hersadev.github.io/TourPlay/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TourPlay" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:url" content="https://hersadev.github.io/TourPlay/" />
+    <meta property="og:title" content="TourPlay · Inglés para turismo en la Región de Murcia" />
+    <meta property="og:description" content="Frases técnicas, situaciones con clientes y curiosidades de Murcia, Cartagena y la costa. Gratis y sin conexión." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="TourPlay" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <title>TourPlay · Inglés para turismo en la Región de Murcia</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

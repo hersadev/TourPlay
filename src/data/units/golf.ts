@@ -1,0 +1,183 @@
+import type { Unit } from '../../types';
+import { ph } from '../helpers';
+
+export const golf: Unit = {
+  id: 'golf',
+  sector: 'golf',
+  place: 'Mar Menor y Campo de Murcia',
+  title: 'Golf',
+  icon: '⛳',
+  color: '#2c6e47',
+  intro:
+    'Reservar salidas, cobrar green fees, explicar las normas del campo y vender la Región como destino de golf todo el año.',
+  lessons: [
+    {
+      id: 'golf-1',
+      title: 'En la casa club',
+      goal: 'Tee times, green fees, hándicap y código de vestimenta',
+      kind: 'learn',
+      phrases: [
+        ph('golf-1-1', 'Have you booked a tee time?', '¿Tiene reservada hora de salida?', 'tee time',
+          'El «tee time» es la hora a la que un grupo sale del primer hoyo. Es lo que se reserva en un campo.'),
+        ph('golf-1-2', 'The green fee includes a shared buggy.', 'El green fee incluye un buggy compartido.', 'green fee',
+          '«Green fee» es el precio por jugar un recorrido. El coche de golf es «buggy» en el Reino Unido y «golf cart» en EE. UU.',
+          ['The green fee includes a shared golf cart.']),
+        ph('golf-1-3', 'Could I see your handicap certificate, please?', '¿Me enseña su certificado de hándicap, por favor?', 'handicap certificate',
+          'Muchos campos piden un hándicap máximo. En inglés se pronuncia «HAN-di-cap», con la fuerza al principio.'),
+        ph('golf-1-4', 'The driving range opens at eight.', 'El campo de prácticas abre a las ocho.', 'driving range',
+          '«Driving range» es la zona para practicar golpes largos; el «putting green», para practicar en el green.'),
+        ph('golf-1-5', 'There is a dress code: collared shirts and no denim.', 'Hay código de vestimenta: polo con cuello y nada de vaqueros.', 'dress code',
+          '«Denim» es la tela vaquera; «jeans», los pantalones.'),
+        ph('golf-1-6', 'You can hire clubs at the pro shop.', 'Puede alquilar palos en la tienda del club.', 'pro shop',
+          'Británico: «hire»; americano: «rent». Los palos son «clubs», y la bolsa, «golf bag».',
+          ['You can rent clubs at the pro shop.']),
+      ],
+      respond: [
+        {
+          context: 'Llega un jugador sin reserva a la recepción del campo.',
+          npc: "Morning! Can we play eighteen holes today? There are three of us.",
+          npcEs: '¡Buenos días! ¿Podemos jugar dieciocho hoyos hoy? Somos tres.',
+          answer: 'Let me check. I have a tee time at ten forty. Would that suit you?',
+          wrong: ['I look. There is an hour of exit at ten forty.', 'Wait. I have a tee at ten forty, you want?'],
+          why: '«Hora de salida» no se traduce palabra por palabra: es «tee time». «Would that suit you?» es la manera profesional de ofrecer una hora.',
+        },
+        {
+          context: 'Un cliente llega en vaqueros y camiseta sin cuello.',
+          npc: 'Is it okay to play in these jeans?',
+          npcEs: '¿Puedo jugar con estos vaqueros?',
+          answer: "I'm afraid not. We have a dress code, but you can find trousers and polo shirts in the pro shop.",
+          wrong: ['No, jeans are forbidden. Go to change.', "No, it's prohibited the jeans here."],
+          why: 'Las prohibiciones tajantes suenan agresivas. «I\'m afraid not» más una solución (la tienda) es servicio al cliente de verdad.',
+        },
+      ],
+    },
+    {
+      id: 'golf-2',
+      title: 'En el campo',
+      goal: 'Describir hoyos y explicar las normas de etiqueta',
+      kind: 'learn',
+      phrases: [
+        ph('golf-2-1', 'The first hole is a par four with water on the right.', 'El primer hoyo es un par cuatro con agua a la derecha.', 'par four',
+          '«Par» es el número de golpes previsto. Un golpe menos es «birdie»; uno más, «bogey».'),
+        ph('golf-2-2', 'Please repair your pitch marks on the greens.', 'Por favor, reparen los piques en los greens.', 'pitch marks',
+          'El «pitch mark» (o «ball mark») es la marca que deja la bola al caer en el green.'),
+        ph('golf-2-3', 'Buggies must stay on the paths near the greens.', 'Los buggies deben ir por los caminos cerca de los greens.', 'paths',
+          '«Must» para normas obligatorias; en conversación, «you need to» suena más amable.'),
+        ph('golf-2-4', 'You can get a drink at the halfway house after the ninth hole.', 'Puede tomar algo en el bar del hoyo nueve.', 'halfway house',
+          'La «halfway house» es el bar a mitad del recorrido.'),
+        ph('golf-2-5', 'Please let faster groups play through.', 'Por favor, dejen pasar a los grupos más rápidos.', 'play through',
+          '«To play through» es adelantar a otro grupo con su permiso. Una norma básica de etiqueta.'),
+        ph('golf-2-6', 'The fairways are narrow, so accuracy matters more than distance.', 'Las calles son estrechas, así que importa más la precisión que la distancia.', 'fairways',
+          'La «fairway» es la calle; el «rough», la hierba alta de los lados; el «bunker», la trampa de arena.'),
+      ],
+      respond: [
+        {
+          context: 'Un jugador pregunta cómo es el hoyo 1 antes de salir.',
+          npc: 'Any tips for the first hole?',
+          npcEs: '¿Algún consejo para el primer hoyo?',
+          answer: "It's a par four with water on the right, so aim slightly left.",
+          wrong: ['Is a par four with water in the right, go to the left.', 'It has four of par and water right.'],
+          why: 'En inglés se dice «on the right», no «in the right». Y el hoyo es «a par four».',
+        },
+        {
+          context: 'Unos jugadores se quejan de que el grupo de delante va muy lento.',
+          npc: 'The group in front is really slow. What can we do?',
+          npcEs: 'El grupo de delante va muy lento. ¿Qué podemos hacer?',
+          answer: "I'll ask the marshal to have a word. They should let you play through.",
+          wrong: ['I will say them to let you pass.', 'Tell them to go faster, it is normal.'],
+          why: '«Say» no lleva persona detrás sin «to»: «tell them» o «ask them». El «marshal» es quien controla el ritmo de juego.',
+        },
+      ],
+    },
+    {
+      id: 'golf-3',
+      title: 'Vender el destino',
+      goal: 'Clima, resorts y temporada del golf en la Región',
+      kind: 'learn',
+      phrases: [
+        ph('golf-3-1', 'La Manga Club has three eighteen-hole courses.', 'La Manga Club tiene tres campos de dieciocho hoyos.', 'courses',
+          '«Course» es el campo de golf; «field» es un campo de cultivo o de fútbol.'),
+        ph('golf-3-2', 'With over three hundred days of sunshine a year, you can play all year round.', 'Con más de trescientos días de sol al año, se puede jugar todo el año.', 'all year round',
+          '«All year round» es «durante todo el año». Es el argumento estrella del golf en la Región.'),
+        ph('golf-3-3', 'Many resorts have villas and apartments next to the fairways.', 'Muchos resorts tienen villas y apartamentos junto a las calles.', 'resorts',
+          '«Resort» es un complejo turístico con alojamiento y servicios.'),
+        ph('golf-3-4', 'Would you like to book a lesson with our golf professional?', '¿Quiere reservar una clase con nuestro profesional?', 'golf professional',
+          'El profesor del club es el «golf pro» o «club professional».'),
+        ph('golf-3-5', 'Off-peak green fees are cheaper in summer.', 'En verano, que es temporada baja, los green fees son más baratos.', 'Off-peak',
+          'En el golf de Murcia la temporada alta es el invierno y la baja, el verano, por el calor. «Peak» es temporada alta.'),
+        ph('golf-3-6', 'Tee times can be booked online up to two weeks in advance.', 'Las salidas se pueden reservar online con hasta dos semanas de antelación.', 'in advance',
+          '«In advance» es «con antelación»; «advanced» significa «avanzado».'),
+      ],
+      respond: [
+        {
+          context: 'Un touroperador escocés llama para preguntar por la mejor época para un grupo.',
+          npc: 'When is the best time of year to bring a golf group?',
+          npcEs: '¿Cuál es la mejor época del año para traer un grupo de golf?',
+          answer: "Autumn and spring are ideal. In summer it's very hot, but green fees are cheaper.",
+          wrong: ['In the summer is very hot, better in the winter.', 'The best epoch is autumn and spring.'],
+          why: '«Epoch» es una era histórica: la época del año es «time of year» o «season». Y «in summer it\'s», no «in summer is».',
+        },
+        {
+          context: 'Una golfista quiere mejorar su swing durante la semana de vacaciones.',
+          npc: "My swing is terrible. Is there someone who could help me?",
+          npcEs: 'Mi swing es horrible. ¿Hay alguien que pueda ayudarme?',
+          answer: 'Of course. Would you like to book a lesson with our golf professional?',
+          wrong: ['Yes, we have a professor of golf.', 'Yes, you can take classes with the trainer.'],
+          why: '«Professor» es catedrático de universidad. En golf se dice «golf professional», «golf pro» o «coach».',
+        },
+      ],
+    },
+    {
+      id: 'golf-4',
+      title: 'Reserva en el resort',
+      goal: 'Atender a un jugador en la recepción de un campo',
+      kind: 'roleplay',
+      roleplay: {
+        scene: 'Recepción de la casa club de un resort de golf junto al Mar Menor. Entra Callum, de vacaciones con dos amigos.',
+        partner: { name: 'Callum', from: 'Edimburgo, Escocia', avatar: '🧔🏻', voice: 'm' },
+        turns: [
+          { npc: "Hiya. We'd like to play tomorrow morning if possible. Three players.", es: 'Hola. Nos gustaría jugar mañana por la mañana si se puede. Tres jugadores.' },
+          {
+            me: {
+              answer: 'Certainly. I have a tee time at nine twenty. Would that suit you?',
+              wrong: ['OK. There is an hour of exit at nine twenty.', 'Yes. You can play at twenty past nine, OK?'],
+              hint: 'Ofrece una hora de salida con cortesía.',
+            },
+          },
+          { npc: "That's perfect. How much is the green fee?", es: 'Perfecto. ¿Cuánto cuesta el green fee?' },
+          {
+            me: {
+              answer: "It's seventy-five euros per player, including a shared buggy.",
+              wrong: ['Is seventy-five euros for person, with buggy.', 'It costs seventy-five euros each one, buggy inclusive.'],
+              hint: 'Di el precio por jugador y que incluye buggy.',
+            },
+          },
+          { npc: "Great. Do you need to see our handicaps?", es: 'Genial. ¿Necesita ver nuestros hándicaps?' },
+          {
+            me: {
+              answer: 'Yes, please. Could I see your handicap certificates?',
+              wrong: ['Yes, give me the papers of handicap.', 'Yes. Show me your handicap, please.'],
+              hint: 'Pide los certificados de hándicap.',
+            },
+          },
+          { npc: "Here you go. Oh, and my mate didn't bring his clubs.", es: 'Aquí tiene. Ah, y mi colega no ha traído los palos.' },
+          {
+            me: {
+              answer: 'No problem. He can hire a set of clubs at the pro shop.',
+              wrong: ['No problem. He can rent sticks in the shop.', 'No problem, he can borrow clubs to us.'],
+              hint: 'Dile que puede alquilar palos en la tienda.',
+            },
+          },
+          { npc: 'Brilliant. Anything else we should know?', es: 'Genial. ¿Algo más que debamos saber?' },
+          {
+            me: {
+              answer: 'Just the dress code: collared shirts and no denim. Enjoy your round!',
+              wrong: ['Only that the jeans are prohibited. Good game!', 'Remember the code of dress. Have a good party!'],
+              hint: 'Recuerda el código de vestimenta y despídete.',
+            },
+          },
+        ],
+      },
+    },
+  ],
+};

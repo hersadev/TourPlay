@@ -1,0 +1,179 @@
+import { useRef, useState } from 'react';
+import { ProgressBar, Stamp, TopBar } from '../components/ui';
+import { allLessons, curiosities, sectorNames, units } from '../data';
+import { streak } from '../engine/dates';
+import { curiositiesRead, learnedIds, masteredCount, parseBackup, rank, unitComplete } from '../engine/progress';
+import { useInstallPrompt } from '../services/install';
+import { speak, speechSupported, useEnglishVoice } from '../services/speech';
+import { downloadBackup } from '../services/storage';
+import { useStore } from '../state/store';
+import type { Theme } from '../types';
+import { Onboarding } from './Onboarding';
+
+export function Profile() {
+  const { progress, setSettings, replace, reset } = useStore();
+  const [editing, setEditing] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const file = useRef<HTMLInputElement>(null);
+  const voice = useEnglishVoice();
+  const install = useInstallPrompt();
+  const r = rank(progress.xp);
+  const done = allLessons().filter((l) => progress.lessons[l.id]).length;
+  const s = progress.settings;
+
+  if (editing) return <Onboarding editing onDone={() => setEditing(false)} />;
+
+  const importFile = async (f: File) => {
+    try {
+      const parsed = parseBackup(JSON.parse(await f.text()));
+      if (!parsed) throw new Error();
+      replace(parsed);
+      setMsg('Progreso importado.');
+    } catch {
+      setMsg('Ese fichero no es una copia de TourPlay.');
+    }
+  };
+
+  return (
+    <div className="page">
+      <TopBar title="Perfil" />
+      <section className="rank-card">
+        <p className="hero-kicker">Tu rango</p>
+        <h1>{r.title}</h1>
+        <p className="muted small">{r.next ? `${progress.xp} / ${r.next} XP para el siguiente rango` : `${progress.xp} XP · rango máximo`}</p>
+        {r.next && <ProgressBar value={(progress.xp - r.min) / (r.next - r.min)} />}
+      </section>
+
+      <section className="review-stats four">
+        <div>
+          <strong>🔥 {streak(progress.days)}</strong>
+          <span>días de racha</span>
+        </div>
+        <div>
+          <strong>
+            {done}/{allLessons().length}
+          </strong>
+          <span>lecciones</span>
+        </div>
+        <div>
+          <strong>{learnedIds(progress).length}</strong>
+          <span>frases ({masteredCount(progress)} dominadas)</span>
+        </div>
+        <div>
+          <strong>
+            {curiositiesRead(progress)}/{curiosities.length}
+          </strong>
+          <span>curiosidades</span>
+        </div>
+      </section>
+
+      <h2 className="section-title">Pasaporte</h2>
+      <div className="passport">
+        {units.map((u, i) => (
+          <Stamp key={u.id} label={u.title} icon={u.icon} color={u.color} done={unitComplete(progress, u)} size={96} rotate={((i * 37) % 24) - 12} />
+        ))}
+      </div>
+
+      <h2 className="section-title">Tus sectores</h2>
+      <div className="settings">
+        <p className="setting-row">
+          <span className="grow">{progress.profile.length ? progress.profile.map((p) => sectorNames[p]).join(', ') : 'Ruta completa, sin sector'}</span>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditing(true)}>
+            Cambiar
+          </button>
+        </p>
+      </div>
+
+      <h2 className="section-title">Ajustes</h2>
+      <div className="settings">
+        <label className="setting-row">
+          <span className="grow">Audio en inglés</span>
+          <input type="checkbox" checked={s.sound} onChange={(e) => setSettings({ sound: e.target.checked })} />
+        </label>
+        <div className="setting-row">
+          <span className="grow">Velocidad de la voz</span>
+          <div className="seg">
+            {[
+              { v: 0.85, l: 'Pausada' },
+              { v: 1, l: 'Normal' },
+              { v: 1.15, l: 'Rápida' },
+            ].map((o) => (
+              <button key={o.v} type="button" className={s.rate === o.v ? 'on' : ''} onClick={() => setSettings({ rate: o.v })}>
+                {o.l}
+              </button>
+            ))}
+          </div>
+        </div>
+        {speechSupported() && (
+          <div className="setting-row">
+            <span className="grow small muted">{voice ? 'Voz inglesa disponible.' : 'No se ha encontrado una voz inglesa: instala una en los ajustes de voz del sistema.'}</span>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => void speak('Welcome to Cartagena! The Roman Theatre is a short walk from here.', { force: true })}>
+              Probar la voz
+            </button>
+          </div>
+        )}
+        <div className="setting-row">
+          <span className="grow">Tema</span>
+          <div className="seg">
+            {(
+              [
+                ['auto', 'Auto'],
+                ['light', 'Claro'],
+                ['dark', 'Oscuro'],
+              ] as [Theme, string][]
+            ).map(([v, l]) => (
+              <button key={v} type="button" className={s.theme === v ? 'on' : ''} onClick={() => setSettings({ theme: v })}>
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
+        {install && (
+          <p className="setting-row">
+            <span className="grow">Instalar como app (funciona sin conexión)</span>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => void install()}>
+              Instalar
+            </button>
+          </p>
+        )}
+      </div>
+
+      <h2 className="section-title">Tu progreso</h2>
+      <div className="settings">
+        <p className="setting-row">
+          <span className="grow small muted">Se guarda solo en este dispositivo. Descarga una copia para pasarlo a otro.</span>
+        </p>
+        <div className="setting-row wrap">
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => downloadBackup(progress)}>
+            Descargar copia
+          </button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => file.current?.click()}>
+            Importar copia
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm danger-text"
+            onClick={() => {
+              if (window.confirm('¿Borrar todo el progreso? No se puede deshacer.')) reset();
+            }}
+          >
+            Borrar progreso
+          </button>
+          <input
+            ref={file}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void importFile(f);
+              e.target.value = '';
+            }}
+          />
+        </div>
+        {msg && <p className="setting-row small">{msg}</p>}
+      </div>
+      <p className="center muted small pad">TourPlay {__APP_VERSION__} · Inglés británico para turismo · Región de Murcia</p>
+    </div>
+  );
+}

@@ -1,0 +1,183 @@
+import type { Unit } from '../../types';
+import { ph } from '../helpers';
+
+export const info: Unit = {
+  id: 'info',
+  sector: 'info',
+  place: 'Murcia',
+  title: 'Oficina de turismo',
+  icon: '🗺️',
+  color: '#b0472a',
+  intro:
+    'Atender en el mostrador, indicar el camino por el centro de Murcia y recomendar qué ver según el tiempo y los gustos del visitante.',
+  lessons: [
+    {
+      id: 'info-1',
+      title: 'En el mostrador',
+      goal: 'Saludar, ofrecer información y dar malas noticias con cortesía',
+      kind: 'learn',
+      phrases: [
+        ph('info-1-1', 'Good morning, how can I help you?', 'Buenos días, ¿en qué puedo ayudarle?', 'help',
+          'La fórmula estándar del mostrador. «What do you want?» suena brusco: nunca con clientes.'),
+        ph('info-1-2', 'Would you like a free map of the city centre?', '¿Quiere un plano gratuito del centro?', 'map',
+          '«Would you like…?» es la manera educada de ofrecer. Fíjate en «centre», con la ortografía británica (en EE. UU., «center»).'),
+        ph('info-1-3', 'The cathedral is a five-minute walk from here.', 'La catedral está a cinco minutos a pie de aquí.', 'walk',
+          '«A five-minute walk»: «minute» va en singular porque funciona como adjetivo, igual que «a ten-minute drive».'),
+        ph('info-1-4', "Here's a leaflet with what's on this weekend.", 'Aquí tiene un folleto con la agenda de este fin de semana.', 'leaflet',
+          '«What\'s on» es la agenda cultural: conciertos, exposiciones, fiestas. Un «leaflet» es un folleto de una hoja; un «brochure», uno con varias páginas.'),
+        ph('info-1-5', "I'm afraid the museum is closed on Mondays.", 'Me temo que el museo cierra los lunes.', 'afraid',
+          '«I\'m afraid…» suaviza una mala noticia. No tiene nada que ver con tener miedo.'),
+        ph('info-1-6', 'Opening hours may change on bank holidays.', 'El horario puede cambiar en festivos.', 'bank holidays',
+          'En el Reino Unido los festivos nacionales son «bank holidays». Para un estadounidense, «public holidays».'),
+      ],
+      respond: [
+        {
+          context: 'Un turista se acerca al mostrador de la oficina de la plaza del Romea.',
+          npc: 'Hi there! Do you speak English?',
+          npcEs: '¡Hola! ¿Habla inglés?',
+          answer: 'Yes, of course. How can I help you?',
+          wrong: ['Yes, a little. What do you want?', 'Yes, I speak. Tell me.'],
+          why: '«What do you want?» es demasiado directo para atender a un cliente, y «I speak» sin complemento no se dice: lo natural es «Yes, I do» o «Yes, of course».',
+        },
+        {
+          context: 'Una visitante quiere ir al Museo Salzillo, pero hoy es lunes.',
+          npc: 'Can we visit the Salzillo Museum this afternoon?',
+          npcEs: '¿Podemos visitar el Museo Salzillo esta tarde?',
+          answer: "I'm afraid it's closed today, but it opens again tomorrow morning.",
+          wrong: ["No. It's closed. Come tomorrow.", "Sorry, but actually it's closed."],
+          why: 'Las respuestas secas suenan maleducadas en inglés. Y ojo: «actually» significa «en realidad», no «actualmente».',
+        },
+      ],
+    },
+    {
+      id: 'info-2',
+      title: 'Indicar el camino',
+      goal: 'Dar direcciones claras por el centro de Murcia',
+      kind: 'learn',
+      phrases: [
+        ph('info-2-1', 'Go straight on along Gran Vía until you reach the river.', 'Siga recto por la Gran Vía hasta llegar al río.', 'straight on',
+          '«Go straight on» es británico; en EE. UU. dicen «go straight ahead». Las dos se entienden.',
+          ['Go straight ahead along Gran Vía until you reach the river.']),
+        ph('info-2-2', 'Take the second turning on the left.', 'Coja la segunda calle a la izquierda.', 'turning',
+          'Una «turning» es la calle por la que se gira. En EE. UU. suelen decir «take the second left».'),
+        ph('info-2-3', "It's just opposite the Real Casino.", 'Está justo enfrente del Real Casino.', 'opposite',
+          '«Opposite» va sin «of» detrás: «opposite the bank», no «opposite of the bank».'),
+        ph('info-2-4', 'Cross the Puente de los Peligros and the market is on your right.', 'Cruce el Puente de los Peligros y el mercado queda a su derecha.', 'Cross',
+          'Con nombres propios de lugares no se traduce nada: se dice el nombre en español, despacio y claro.'),
+        ph('info-2-5', "It's too far to walk, so I'd recommend taking the tram.", 'Está demasiado lejos para ir andando, así que le recomiendo el tranvía.', 'tram',
+          '«I\'d recommend…» (I would) es más suave que «You must…». Detrás va el verbo con -ing: «I\'d recommend taking».'),
+        ph('info-2-6', "You can't miss it.", 'No tiene pérdida.', 'miss',
+          'La forma natural de decir que algo se ve enseguida. Literalmente: «no puede no verlo».'),
+      ],
+      respond: [
+        {
+          context: 'Una pareja busca la catedral desde la plaza de Santo Domingo.',
+          npc: 'Excuse me, is the cathedral far from here?',
+          npcEs: 'Perdone, ¿la catedral está lejos de aquí?',
+          answer: "Not at all, it's about five minutes on foot. Just follow Trapería.",
+          wrong: ["No, it's near of here. Five minutes.", "No, it's five minutes walking far."],
+          why: '«Near» no lleva «of» («near here»), y «five minutes walking far» no existe. Lo natural: «five minutes on foot» o «a five-minute walk».',
+        },
+        {
+          context: 'Un turista con maleta pregunta por la estación de tren de Murcia del Carmen.',
+          npc: 'Can I walk to the train station from here?',
+          npcEs: '¿Puedo ir andando a la estación de tren desde aquí?',
+          answer: "You can, but it's about twenty minutes. With a suitcase, I'd take a taxi.",
+          wrong: ["You can, but it's a twenty minutes walk.", 'Yes, but I recommend you to take a taxi.'],
+          why: '«A twenty-minute walk», con «minute» en singular. Y «recommend» no admite «you to»: se dice «I\'d recommend taking a taxi» o «I\'d take a taxi».',
+        },
+      ],
+    },
+    {
+      id: 'info-3',
+      title: 'Recomendar',
+      goal: 'Proponer un plan según el tiempo y los gustos del visitante',
+      kind: 'learn',
+      phrases: [
+        ph('info-3-1', "If you only have one day, I'd start with the cathedral.", 'Si solo tiene un día, yo empezaría por la catedral.', 'start',
+          '«I\'d start with…» es una recomendación personal y amable, muy habitual en atención al público.'),
+        ph('info-3-2', 'The Real Casino is well worth a visit.', 'Merece mucho la pena visitar el Real Casino.', 'worth',
+          '«Worth» significa «que merece la pena». «Well worth» lo refuerza. Detrás va un nombre o un verbo con -ing: «well worth visiting».',
+          ['The Real Casino is well worth visiting.']),
+        ph('info-3-3', 'The Salzillo Museum houses a famous nativity scene.', 'El Museo Salzillo alberga un famoso belén.', 'nativity scene',
+          'Belén se dice «nativity scene» (o «crib» en el Reino Unido). «Bethlehem» es la ciudad.'),
+        ph('info-3-4', 'Would you prefer something cultural or something more relaxing?', '¿Prefiere algo cultural o algo más tranquilo?', 'prefer',
+          'Preguntar antes de recomendar es lo que hace un buen informador turístico.'),
+        ph('info-3-5', 'Mid-morning is the best time to avoid the crowds.', 'A media mañana es el mejor momento para evitar las aglomeraciones.', 'crowds',
+          '«Crowds» son las multitudes o aglomeraciones; «crowded» es «abarrotado».'),
+        ph('info-3-6', 'For tapas, try the area around Plaza de las Flores.', 'Para tapear, pruebe la zona de la plaza de las Flores.', 'tapas',
+          '«Tapas» ya es palabra inglesa. «To go for tapas» es «ir de tapas».'),
+      ],
+      respond: [
+        {
+          context: 'Un matrimonio jubilado tiene una mañana libre y le gusta el arte.',
+          npc: "We've only got the morning. What would you suggest?",
+          npcEs: 'Solo tenemos la mañana. ¿Qué nos sugiere?',
+          answer: "I'd suggest the cathedral and then the Salzillo Museum. They're both in the centre.",
+          wrong: ['I suggest you to see the cathedral.', 'You must to see the cathedral and the museum.'],
+          why: '«Suggest» y «must» no llevan «to» detrás: «I\'d suggest the cathedral», «you must see». Y en un mostrador, mejor «I\'d suggest» que «you must».',
+        },
+        {
+          context: 'Un joven pregunta si merece la pena entrar al Real Casino.',
+          npc: 'Is the Real Casino worth seeing? Is it actually a casino?',
+          npcEs: '¿Merece la pena ver el Real Casino? ¿Es un casino de verdad?',
+          answer: "It's not for gambling. It's a historic social club, and the interior is stunning.",
+          wrong: ["No, it isn't a casino. It's a social club, it's very sympathetic.", "Yes, it's worth to see. It's a club."],
+          why: '«Sympathetic» es «comprensivo», no «simpático» ni «bonito». Y se dice «worth seeing», nunca «worth to see».',
+        },
+      ],
+    },
+    {
+      id: 'info-4',
+      title: 'Un día en Murcia',
+      goal: 'Atender de principio a fin a unos visitantes que tienen un día',
+      kind: 'roleplay',
+      roleplay: {
+        scene: 'Oficina de turismo de Murcia. Entran Helen y su marido, de Mánchester, con un plano en la mano.',
+        partner: { name: 'Helen', from: 'Manchester, Reino Unido', avatar: '👩🏼', voice: 'f' },
+        turns: [
+          { npc: "Hello! We've just arrived and we've got one day in Murcia.", es: '¡Hola! Acabamos de llegar y tenemos un día en Murcia.' },
+          {
+            me: {
+              answer: 'Welcome! Would you prefer culture, food, or a bit of both?',
+              wrong: ['Welcome! What do you want to see?', 'Welcome! Tell me what you need.'],
+              hint: 'Da la bienvenida y pregunta por sus gustos con cortesía.',
+            },
+          },
+          { npc: "A bit of both, really. We love old buildings and good food.", es: 'Un poco de todo, la verdad. Nos encantan los edificios antiguos y la buena comida.' },
+          {
+            me: {
+              answer: "Then I'd start with the cathedral. It's a five-minute walk from here.",
+              wrong: ["Then you must to see the cathedral. It's five minutes walking.", "Then go to the cathedral. It's near of here."],
+              hint: 'Recomienda la catedral y di a qué distancia está.',
+            },
+          },
+          { npc: 'Lovely. And is there anything else nearby?', es: 'Estupendo. ¿Y hay algo más cerca?' },
+          {
+            me: {
+              answer: "The Real Casino is just round the corner, and it's well worth a visit.",
+              wrong: ["The Real Casino is very near, it's very worth.", 'There is the Real Casino, but actually is a club.'],
+              hint: 'Recomienda el Real Casino, que está al lado.',
+            },
+          },
+          { npc: 'Perfect. Where should we go for lunch?', es: 'Perfecto. ¿Dónde vamos a comer?' },
+          {
+            me: {
+              answer: 'For tapas, try the area around Plaza de las Flores. Here is a map.',
+              wrong: ['For eat, go to Plaza de las Flores.', 'You can eat tapas in everywhere.'],
+              hint: 'Recomienda la zona de tapas y dales un plano.',
+            },
+          },
+          { npc: "Brilliant, thank you so much. You've been really helpful.", es: 'Genial, muchísimas gracias. Nos ha ayudado mucho.' },
+          {
+            me: {
+              answer: "You're welcome. Enjoy your day in Murcia!",
+              wrong: ['Of nothing. Have a good day.', 'Nothing, nothing. Bye.'],
+              hint: 'Despídete con amabilidad.',
+            },
+          },
+        ],
+      },
+    },
+  ],
+};

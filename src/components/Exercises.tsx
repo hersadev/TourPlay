@@ -1,0 +1,374 @@
+/**
+ * Los ejercicios de una sesión. Cada uno dibuja su enunciado y su botón; al contestar llama a
+ * onCheck, y la sesión enseña la corrección y bloquea el ejercicio (locked).
+ */
+import { useEffect, useMemo, useState } from 'react';
+import { checkTyped, matchesPhrase } from '../engine/answer';
+import { shuffle } from '../engine/random';
+import { withGap } from '../engine/session';
+import { speak } from '../services/speech';
+import type { Exercise } from '../types';
+import { Speak } from './ui';
+
+export interface CheckResult {
+  correct: boolean;
+  /** Se aceptó con una errata: la forma bien escrita. */
+  typo?: string;
+  /** Fallos en el ejercicio de parejas. */
+  mistakes?: number;
+}
+
+interface Props<E extends Exercise = Exercise> {
+  ex: E;
+  locked: boolean;
+  onCheck: (r: CheckResult) => void;
+}
+
+type Of<T extends Exercise['type']> = Extract<Exercise, { type: T }>;
+
+export function ExerciseView(props: Props) {
+  const { ex } = props;
+  switch (ex.type) {
+    case 'intro':
+      return <Intro {...(props as Props<Of<'intro'>>)} />;
+    case 'choose-en':
+    case 'choose-es':
+    case 'listen':
+    case 'gap':
+    case 'respond':
+      return <Choice {...(props as Props<Of<'choose-en' | 'choose-es' | 'listen' | 'gap' | 'respond'>>)} />;
+    case 'build':
+      return <Build {...(props as Props<Of<'build'>>)} />;
+    case 'type-gap':
+      return <TypeGap {...(props as Props<Of<'type-gap'>>)} />;
+    case 'match':
+      return <Match {...(props as Props<Of<'match'>>)} />;
+    case 'turn-npc':
+    case 'turn-me':
+      return null; // los dibuja el chat del juego de rol
+  }
+}
+
+/** Botón principal del ejercicio, fijo abajo. */
+export function Foot({ children }: { children: React.ReactNode }) {
+  return <footer className="ex-foot">{children}</footer>;
+}
+
+// ---------- Presentación ----------
+
+function Intro({ ex, onCheck }: Props<Of<'intro'>>) {
+  const p = ex.phrase;
+  useEffect(() => {
+    void speak(p.en);
+  }, [p.en]);
+  return (
+    <>
+      <div className="ex-body">
+        <p className="ex-kicker">Frase nueva</p>
+        <div className="intro-card">
+          <div className="intro-en">
+            <span>{highlight(p.en, p.key)}</span>
+            <Speak text={p.en} slow big />
+          </div>
+          <p className="intro-es">{p.es}</p>
+          {p.note && (
+            <p className="note">
+              <span aria-hidden="true">💡 </span>
+              {p.note}
+            </p>
+          )}
+        </div>
+      </div>
+      <Foot>
+        <button type="button" className="btn btn-ink btn-block" onClick={() => onCheck({ correct: true })} autoFocus>
+          Continuar
+        </button>
+      </Foot>
+    </>
+  );
+}
+
+/** El término técnico resaltado dentro de la frase. */
+export function highlight(en: string, key: string) {
+  const i = en.indexOf(key);
+  if (i < 0) return en;
+  return (
+    <>
+      {en.slice(0, i)}
+      <mark className="key">{key}</mark>
+      {en.slice(i + key.length)}
+    </>
+  );
+}
+
+// ---------- Elegir ----------
+
+function Choice({ ex, locked, onCheck }: Props<Of<'choose-en' | 'choose-es' | 'listen' | 'gap' | 'respond'>>) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const right = ex.type === 'choose-es' ? ex.phrase.es : ex.type === 'gap' ? ex.phrase.key : ex.type === 'respond' ? ex.item.answer : ex.phrase.en;
+
+  useEffect(() => {
+    if (ex.type === 'listen' || ex.type === 'choose-es') void speak(ex.phrase.en);
+    if (ex.type === 'respond') void speak(ex.item.npc, { voice: 'm' });
+  }, [ex]);
+
+  const english = ex.type !== 'choose-es';
+  return (
+    <>
+      <div className="ex-body">
+        <Prompt ex={ex} />
+        <div className="options" role="radiogroup">
+          {ex.options.map((o) => {
+            const state = locked ? (o === right ? 'right' : o === picked ? 'wrong' : 'dim') : o === picked ? 'picked' : '';
+            return (
+              <button
+                key={o}
+                type="button"
+                role="radio"
+                aria-checked={o === picked}
+                className={`option ${state}`}
+                disabled={locked}
+                onClick={() => {
+                  setPicked(o);
+                  if (english && ex.type !== 'listen' && ex.type !== 'gap') void speak(o, { voice: ex.type === 'respond' ? 'f' : undefined });
+                }}
+                lang={english ? 'en' : 'es'}
+              >
+                {o}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {!locked && (
+        <Foot>
+          <button type="button" className="btn btn-ink btn-block" disabled={!picked} onClick={() => picked && onCheck({ correct: picked === right })}>
+            Comprobar
+          </button>
+        </Foot>
+      )}
+    </>
+  );
+}
+
+function Prompt({ ex }: { ex: Of<'choose-en' | 'choose-es' | 'listen' | 'gap' | 'respond'> }) {
+  switch (ex.type) {
+    case 'choose-en':
+      return (
+        <>
+          <p className="ex-kicker">¿Cómo lo dirías en inglés?</p>
+          <p className="prompt-es">{ex.phrase.es}</p>
+        </>
+      );
+    case 'choose-es':
+      return (
+        <>
+          <p className="ex-kicker">¿Qué significa?</p>
+          <p className="prompt-en" lang="en">
+            {ex.phrase.en} <Speak text={ex.phrase.en} />
+          </p>
+        </>
+      );
+    case 'listen':
+      return (
+        <>
+          <p className="ex-kicker">¿Qué has oído?</p>
+          <div className="listen-big">
+            <Speak text={ex.phrase.en} slow big />
+          </div>
+        </>
+      );
+    case 'gap': {
+      const { before, after } = withGap(ex.phrase);
+      return (
+        <>
+          <p className="ex-kicker">Completa con el término correcto</p>
+          <p className="prompt-en" lang="en">
+            {before}
+            <span className="blank">_____</span>
+            {after}
+          </p>
+          <p className="muted small">{ex.phrase.es}</p>
+        </>
+      );
+    }
+    case 'respond':
+      return (
+        <>
+          <p className="ex-kicker">Situación</p>
+          <p className="context">{ex.item.context}</p>
+          <div className="bubble npc" lang="en">
+            <span>{ex.item.npc}</span>
+            <Speak text={ex.item.npc} voice="m" />
+          </div>
+          <p className="muted small bubble-es">{ex.item.npcEs}</p>
+          <p className="ex-kicker">Elige la respuesta más profesional</p>
+        </>
+      );
+  }
+}
+
+// ---------- Construir con fichas ----------
+
+function Build({ ex, locked, onCheck }: Props<Of<'build'>>) {
+  const [chosen, setChosen] = useState<number[]>([]);
+  const sentence = chosen.map((i) => ex.tiles[i]).join(' ');
+  return (
+    <>
+      <div className="ex-body">
+        <p className="ex-kicker">Construye la frase en inglés</p>
+        <p className="prompt-es">{ex.phrase.es}</p>
+        <div className={`answer-line ${locked ? 'locked' : ''}`} lang="en" aria-live="polite">
+          {chosen.length === 0 && <span className="muted small">Toca las palabras en orden</span>}
+          {chosen.map((i) => (
+            <button key={i} type="button" className="tile" disabled={locked} onClick={() => setChosen((c) => c.filter((x) => x !== i))}>
+              {ex.tiles[i]}
+            </button>
+          ))}
+        </div>
+        <div className="bank" lang="en">
+          {ex.tiles.map((t, i) => (
+            <button
+              key={i}
+              type="button"
+              className={chosen.includes(i) ? 'tile used' : 'tile'}
+              disabled={locked || chosen.includes(i)}
+              onClick={() => setChosen((c) => [...c, i])}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+      {!locked && (
+        <Foot>
+          <button type="button" className="btn btn-ink btn-block" disabled={!chosen.length} onClick={() => onCheck({ correct: matchesPhrase(sentence, ex.phrase) })}>
+            Comprobar
+          </button>
+        </Foot>
+      )}
+    </>
+  );
+}
+
+// ---------- Escribir el término ----------
+
+function TypeGap({ ex, locked, onCheck }: Props<Of<'type-gap'>>) {
+  const [value, setValue] = useState('');
+  const { before, after } = withGap(ex.phrase);
+  const words = ex.phrase.key.split(/\s+/).length;
+  const submit = () => {
+    if (!value.trim()) return;
+    const v = checkTyped(value, ex.phrase.key);
+    onCheck({ correct: v !== 'wrong', ...(v === 'typo' ? { typo: ex.phrase.key } : {}) });
+  };
+  return (
+    <>
+      <div className="ex-body">
+        <p className="ex-kicker">Escribe el término que falta</p>
+        <p className="prompt-en" lang="en">
+          {before}
+          <span className="blank">_____</span>
+          {after}
+        </p>
+        <p className="muted small">{ex.phrase.es}</p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+        >
+          <input
+            className="type-input"
+            lang="en"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            disabled={locked}
+            autoFocus
+            autoCapitalize="off"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="done"
+            placeholder={`Empieza por «${ex.phrase.key[0]}»${words > 1 ? ` · ${words} palabras` : ''}`}
+            aria-label="Tu respuesta"
+          />
+        </form>
+      </div>
+      {!locked && (
+        <Foot>
+          <button type="button" className="btn btn-ink btn-block" disabled={!value.trim()} onClick={submit}>
+            Comprobar
+          </button>
+        </Foot>
+      )}
+    </>
+  );
+}
+
+// ---------- Parejas ----------
+
+function Match({ ex, locked, onCheck }: Props<Of<'match'>>) {
+  const left = useMemo(() => shuffle(ex.pairs.map((p) => p.en)), [ex]);
+  const right = useMemo(() => shuffle(ex.pairs.map((p) => p.es)), [ex]);
+  const [en, setEn] = useState<string | null>(null);
+  const [es, setEs] = useState<string | null>(null);
+  const [done, setDone] = useState<string[]>([]);
+  const [wrong, setWrong] = useState<string | null>(null);
+  const [mistakes, setMistakes] = useState(0);
+
+  useEffect(() => {
+    if (!en || !es) return;
+    const ok = ex.pairs.some((p) => p.en === en && p.es === es);
+    if (ok) {
+      const next = [...done, en];
+      setDone(next);
+      if (next.length === ex.pairs.length) onCheck({ correct: mistakes === 0, mistakes });
+    } else {
+      setMistakes((m) => m + 1);
+      setWrong(en + '|' + es);
+      setTimeout(() => setWrong(null), 500);
+    }
+    setEn(null);
+    setEs(null);
+  }, [en, es]);
+
+  const doneEs = ex.pairs.filter((p) => done.includes(p.en)).map((p) => p.es);
+  const cls = (side: 'en' | 'es', v: string) => {
+    const isDone = side === 'en' ? done.includes(v) : doneEs.includes(v);
+    const sel = side === 'en' ? en === v : es === v;
+    const bad = wrong && wrong.split('|')[side === 'en' ? 0 : 1] === v;
+    return `pair ${isDone ? 'done' : ''} ${sel ? 'picked' : ''} ${bad ? 'shake' : ''}`;
+  };
+
+  return (
+    <div className="ex-body">
+      <p className="ex-kicker">Une cada término con su traducción</p>
+      <div className="pairs">
+        <div className="pairs-col" lang="en">
+          {left.map((v) => (
+            <button
+              key={v}
+              type="button"
+              className={cls('en', v)}
+              disabled={locked || done.includes(v)}
+              onClick={() => {
+                setEn(v);
+                void speak(v);
+              }}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
+        <div className="pairs-col">
+          {right.map((v) => (
+            <button key={v} type="button" className={cls('es', v)} disabled={locked || doneEs.includes(v)} onClick={() => setEs(v)}>
+              {v}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

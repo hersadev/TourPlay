@@ -1,0 +1,182 @@
+import type { Unit } from '../../types';
+import { ph } from '../helpers';
+
+export const cruise: Unit = {
+  id: 'cruise',
+  sector: 'cruise',
+  place: 'Puerto de Cartagena',
+  title: 'Cruceros',
+  icon: '🚢',
+  color: '#0d5876',
+  intro:
+    'Recibir a los pasajeros en la terminal del muelle Alfonso XII, explicar las excursiones en tierra y que todos vuelvan a bordo a tiempo.',
+  lessons: [
+    {
+      id: 'cruise-1',
+      title: 'Bienvenida en el muelle',
+      goal: 'Horarios de embarque, terminal y tarjeta de crucero',
+      kind: 'learn',
+      phrases: [
+        ph('cruise-1-1', 'Welcome to Cartagena! The city centre is just a short walk from the terminal.', '¡Bienvenidos a Cartagena! El centro está a un paseo de la terminal.', 'terminal',
+          'En Cartagena los cruceros atracan junto al centro: es uno de sus grandes argumentos de venta.'),
+        ph('cruise-1-2', 'What time do you need to be back on board?', '¿A qué hora tienen que estar de vuelta a bordo?', 'on board',
+          '«On board» es «a bordo». Lo primero que hay que preguntar a un pasajero de crucero.'),
+        ph('cruise-1-3', 'All aboard time is half past five, so please don\'t be late.', 'La hora límite de embarque es a las cinco y media, así que no lleguen tarde.', 'All aboard',
+          '«All aboard» es la hora a la que todos deben estar a bordo, normalmente media hora antes de zarpar. Los barcos no esperan.'),
+        ph('cruise-1-4', 'The ship sails at six o\'clock sharp.', 'El barco zarpa a las seis en punto.', 'sails',
+          '«Sharp» detrás de la hora significa «en punto». Aunque sea a motor, un barco «sails» (zarpa).'),
+        ph('cruise-1-5', 'Please have your cruise card ready when you go back through security.', 'Tengan preparada la tarjeta del crucero al volver a pasar el control de seguridad.', 'cruise card',
+          'La «cruise card» identifica al pasajero, abre el camarote y sirve para pagar a bordo.'),
+        ph('cruise-1-6', 'Shuttle buses leave from the end of the pier.', 'Los autobuses lanzadera salen del final del muelle.', 'Shuttle buses',
+          '«Pier» es un muelle que se adentra en el agua; «quay» (se pronuncia como «key») es el muelle paralelo a la costa.'),
+      ],
+      respond: [
+        {
+          context: 'Un pasajero acaba de bajar del barco y se dirige a ti en la terminal.',
+          npc: 'Hi! Is it far to the old town?',
+          npcEs: '¡Hola! ¿Está lejos el casco antiguo?',
+          answer: "Not at all. It's just a short walk. What time do you need to be back on board?",
+          wrong: ['No, is very near. When is your ship going?', "No, it's near. You have much time?"],
+          why: 'Al sujeto no se le puede quitar: «it\'s», no «is». Y las preguntas necesitan su auxiliar: «Do you have much time?».',
+        },
+        {
+          context: 'Una pasajera pregunta si puede volver a las seis menos cuarto. La hora límite es a las cinco y media.',
+          npc: "We'll be back at quarter to six. That's fine, isn't it?",
+          npcEs: 'Volveremos a las seis menos cuarto. No pasa nada, ¿verdad?',
+          answer: "I'm afraid not. All aboard is at half past five, and the ship won't wait.",
+          wrong: ['No problem, the ship waits.', 'Yes, you have until six, more or less.'],
+          why: 'Nunca le des esperanzas falsas a un pasajero: el barco no espera. «I\'m afraid not» corrige con cortesía.',
+        },
+      ],
+    },
+    {
+      id: 'cruise-2',
+      title: 'Excursiones en tierra',
+      goal: 'Explicar qué incluye una excursión y qué deben llevar',
+      kind: 'learn',
+      phrases: [
+        ph('cruise-2-1', 'This shore excursion lasts about four hours.', 'Esta excursión en tierra dura unas cuatro horas.', 'shore excursion',
+          'Las excursiones que vende la naviera se llaman «shore excursions» (o «shore tours»).'),
+        ph('cruise-2-2', 'The tour includes skip-the-line entry to the Roman Theatre.', 'La visita incluye entrada sin colas al Teatro Romano.', 'skip-the-line',
+          '«Skip-the-line» (o «fast-track») es acceso prioritario. Los británicos hacen «queue» y los americanos «line».'),
+        ph('cruise-2-3', "Lunch isn't included, but there's free time in the old town.", 'La comida no está incluida, pero hay tiempo libre en el casco antiguo.', 'free time',
+          '«Lunch» es la comida del mediodía; «dinner», la cena.'),
+        ph('cruise-2-4', 'The coach will pick you up right next to the ship.', 'El autocar les recogerá justo al lado del barco.', 'coach',
+          'En el Reino Unido un autocar de excursiones es «coach»; «bus» es el urbano.'),
+        ph('cruise-2-5', 'Please wear comfortable shoes, as there are a lot of steps.', 'Lleven calzado cómodo, que hay muchos escalones.', 'comfortable shoes',
+          '«As» con valor causal («ya que») suena más profesional que «because» en avisos.'),
+        ph('cruise-2-6', 'Are there any passengers with reduced mobility in the group?', '¿Hay algún pasajero con movilidad reducida en el grupo?', 'reduced mobility',
+          '«Reduced mobility» es el término respetuoso. Evita «handicapped»: está anticuado.'),
+      ],
+      respond: [
+        {
+          context: 'Un pasajero duda entre ir por libre o con excursión.',
+          npc: "What's included in the tour, exactly?",
+          npcEs: '¿Qué incluye la excursión, exactamente?',
+          answer: 'The coach, a guide and skip-the-line entry to the Roman Theatre. Lunch is not included.',
+          wrong: ['It includes the bus, a guide and the entrance. The food is not inclusive.', 'Include coach, guide and tickets, not the eat.'],
+          why: '«Inclusive» no se usa así: se dice «is not included». El verbo necesita sujeto («It includes») y «the eat» no existe: «food» o «lunch».',
+        },
+        {
+          context: 'Una pasajera usa silla de ruedas y quiere hacer la excursión a pie por el centro.',
+          npc: "I use a wheelchair. Can I join the walking tour?",
+          npcEs: 'Voy en silla de ruedas. ¿Puedo unirme a la visita a pie?',
+          answer: "Of course. Most of the route is step-free, and we'll take the lift up to the castle.",
+          wrong: ["Of course, but you can't do the steps, no?", "Yes, it's adapted for invalids."],
+          why: '«Invalid» es ofensivo hoy en día. Habla de «step-free» (sin escalones) o «wheelchair accessible».',
+        },
+      ],
+    },
+    {
+      id: 'cruise-3',
+      title: 'Servicios y problemas',
+      goal: 'Wifi, dinero, pasajeros perdidos y volver a tiempo',
+      kind: 'learn',
+      phrases: [
+        ph('cruise-3-1', 'You can use the free Wi-Fi in the terminal building.', 'Pueden usar el wifi gratuito en el edificio de la terminal.', 'Wi-Fi',
+          'Los británicos dicen «why-fy»; nada de «wee-fee».'),
+        ph('cruise-3-2', 'Most shops in the centre accept cards, but some prefer cash.', 'La mayoría de tiendas del centro aceptan tarjeta, pero algunas prefieren efectivo.', 'cash',
+          '«Cash» es dinero en efectivo. «Change» es el cambio o las monedas sueltas.'),
+        ph('cruise-3-3', 'The nearest cash machine is just across the road.', 'El cajero más cercano está justo al otro lado de la calle.', 'cash machine',
+          'Británico: «cash machine» o «cashpoint». Americano: «ATM».',
+          ['The nearest ATM is just across the road.', 'The nearest cashpoint is just across the road.']),
+        ph('cruise-3-4', 'If you get lost, show this card to a taxi driver.', 'Si se pierden, enseñen esta tarjeta a un taxista.', 'get lost',
+          '«To get lost» es perderse. Ojo: «Get lost!» a secas es «¡Lárgate!».'),
+        ph('cruise-3-5', "Don't worry, we'll get you back to the ship in plenty of time.", 'No se preocupe, le llevaremos al barco con tiempo de sobra.', 'in plenty of time',
+          '«In plenty of time» es «con tiempo de sobra»; «just in time», «justo a tiempo».'),
+        ph('cruise-3-6', 'Excuse me, which ship are you from?', 'Perdone, ¿de qué barco es usted?', 'which ship',
+          'Muy útil los días con varios cruceros en el puerto. «Which» se usa cuando eliges entre pocas opciones.'),
+      ],
+      respond: [
+        {
+          context: 'Un pasajero nervioso se ha separado de su grupo y faltan cuarenta minutos para la hora límite.',
+          npc: "I've lost my group and I don't know where the ship is!",
+          npcEs: '¡He perdido a mi grupo y no sé dónde está el barco!',
+          answer: "Don't worry, you've got plenty of time. Which ship are you from?",
+          wrong: ['Calm down. Which is your boat?', 'Relax, is no problem, where is your ship?'],
+          why: '«Calm down» puede sonar condescendiente; «Don\'t worry» tranquiliza mejor. Y «is no problem» necesita su sujeto: «it\'s no problem».',
+        },
+        {
+          context: 'Una pasajera quiere comprar en el mercado y solo tiene libras.',
+          npc: 'Can I pay in pounds here?',
+          npcEs: '¿Puedo pagar en libras aquí?',
+          answer: "I'm afraid not, only euros. But there's a cash machine just across the road.",
+          wrong: ['No, only euros. There is a cashier across the street.', "No. You need to change money in the bank, it's open."],
+          why: '«Cashier» es el cajero o la cajera, la persona. La máquina es «cash machine» o «ATM».',
+        },
+      ],
+    },
+    {
+      id: 'cruise-4',
+      title: 'Seis horas en tierra',
+      goal: 'Organizar la escala de una pareja de cruceristas',
+      kind: 'roleplay',
+      roleplay: {
+        scene: 'Punto de información de la terminal de cruceros. Margaret y su marido llegan en un barco que salió de Southampton.',
+        partner: { name: 'Margaret', from: 'Southampton, Reino Unido', avatar: '👵🏼', voice: 'f' },
+        turns: [
+          { npc: "Good morning! It's our first time in Cartagena. Where should we start?", es: '¡Buenos días! Es nuestra primera vez en Cartagena. ¿Por dónde empezamos?' },
+          {
+            me: {
+              answer: 'Welcome! First of all, what time do you need to be back on board?',
+              wrong: ['Welcome! Which hour is your ship going?', 'Welcome! When you have to come back?'],
+              hint: 'Da la bienvenida y pregunta su hora de vuelta a bordo.',
+            },
+          },
+          { npc: 'All aboard is at half past four, I think.', es: 'La hora límite es a las cuatro y media, creo.' },
+          {
+            me: {
+              answer: "Perfect, that gives you about five hours. I'd start with the Roman Theatre.",
+              wrong: ['Perfect, you have five hours. You must to see the Roman Theatre.', 'OK, five hours. Go to the theatre roman.'],
+              hint: 'Calcula el tiempo que tienen y recomienda el Teatro Romano.',
+            },
+          },
+          { npc: 'Is it far? My husband has a bad knee.', es: '¿Está lejos? Mi marido tiene mal la rodilla.' },
+          {
+            me: {
+              answer: "It's a fifteen-minute walk, mostly flat. There are also taxis just outside.",
+              wrong: ["It's fifteen minutes walking, it's plane.", "It's a fifteen minutes walk, but is flat."],
+              hint: 'Di que son quince minutos, casi en llano, y menciona los taxis.',
+            },
+          },
+          { npc: 'Lovely. And is there somewhere nice for a coffee?', es: 'Estupendo. ¿Y algún sitio agradable para tomar un café?' },
+          {
+            me: {
+              answer: 'Try an asiático in the Calle Mayor. It\'s a local coffee with condensed milk and brandy.',
+              wrong: ["Take an asiático, it's a coffee typical with milk.", 'You can drink asiático, a coffee very typical of here.'],
+              hint: 'Recomienda un asiático y explica qué lleva.',
+            },
+          },
+          { npc: "Oh, sounds dangerous! We'll try it. Thank you!", es: '¡Uy, suena peligroso! Lo probaremos. ¡Gracias!' },
+          {
+            me: {
+              answer: 'Enjoy it! And remember, please be back by half past four.',
+              wrong: ['Enjoy! And remember to come before half past four.', 'Good luck! Remember the hour.'],
+              hint: 'Despídete y recuérdales la hora de vuelta.',
+            },
+          },
+        ],
+      },
+    },
+  ],
+};

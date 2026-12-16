@@ -1,0 +1,75 @@
+import type { ReactNode } from 'react';
+import { TabBar } from './components/ui';
+import { CuriosityReader, Curiosities } from './screens/Curiosities';
+import { Glossary } from './screens/Glossary';
+import { Home } from './screens/Home';
+import { LessonRoute } from './screens/LessonRoute';
+import { Onboarding } from './screens/Onboarding';
+import { Profile } from './screens/Profile';
+import { Review, ReviewSession } from './screens/Review';
+import { UnitScreen } from './screens/UnitScreen';
+import { Redirect, useRoute } from './state/router';
+import { useStore } from './state/store';
+
+/** Pantalla con la barra de pestañas abajo. */
+const Tabbed = ({ children }: { children: ReactNode }) => (
+  <div className="shell">
+    <main className="shell-main">{children}</main>
+    <TabBar />
+  </div>
+);
+
+export function App() {
+  const { progress } = useStore();
+  const [first = '', second] = useRoute();
+
+  if (!progress.onboarded) return <Onboarding />;
+
+  switch (first) {
+    case '':
+      return (
+        <Tabbed>
+          <Home />
+        </Tabbed>
+      );
+    case 'destino':
+      return second ? (
+        <Tabbed>
+          <UnitScreen id={second} />
+        </Tabbed>
+      ) : (
+        <Redirect to="/" />
+      );
+    case 'leccion':
+      return second ? <LessonRoute id={second} /> : <Redirect to="/" />;
+    case 'repaso':
+      if (second === 'frases' || second === 'libre' || second === 'situaciones') return <ReviewSession key={second} kind={second} />;
+      return (
+        <Tabbed>
+          <Review />
+        </Tabbed>
+      );
+    case 'glosario':
+      return (
+        <Tabbed>
+          <Glossary sector={second} />
+        </Tabbed>
+      );
+    case 'curiosidades':
+      return second ? (
+        <CuriosityReader key={second} id={second} />
+      ) : (
+        <Tabbed>
+          <Curiosities />
+        </Tabbed>
+      );
+    case 'perfil':
+      return (
+        <Tabbed>
+          <Profile />
+        </Tabbed>
+      );
+    default:
+      return <Redirect to="/" />;
+  }
+}
