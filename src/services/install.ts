@@ -66,11 +66,81 @@ export function iosInstallHint(): 'share' | 'open-safari' | null {
  */
 export const storageAtRisk = () => isIos() && !isStandalone();
 
+// ---------- Versión nueva ----------
+
+/** El service worker de una versión nueva, instalado y esperando a que se acepte. */
+let waiting: ServiceWorker | null = null;
+let reloading = false;
+
+/** La versión que trae un service worker; null si no contesta (uno antiguo, sin el mensaje). */
+function versionOf(w: ServiceWorker): Promise<string | null> {
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => resolve(null), 3000);
+    channel.port1.onmessage = (e) => {
+      clearTimeout(timer);
+      resolve(typeof e.data === 'string' ? e.data : null);
+    };
+    w.postMessage('version', [channel.port2]);
+  });
+}
+
+/**
+ * Un service worker nuevo terminó de instalarse. La primera vez (sin ninguno controlando) no hay
+ * nada que anunciar. Si trae este mismo build, la página ya es la nueva (llegó por red) y solo
+ * se había quedado atrás el service worker: se activa sin molestar. Si no, se avisa.
+ */
+async function installed(w: ServiceWorker) {
+  if (!navigator.serviceWorker.controller) return;
+  if ((await versionOf(w)) === __BUILD__) return w.postMessage('skip-waiting');
+  waiting = w;
+  notify();
+}
+
 export function registerServiceWorker() {
   if (!('serviceWorker' in navigator) || import.meta.env.DEV) return;
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!waiting || reloading) return;
+    reloading = true;
+    window.location.reload();
+  });
+  window.addEventListener('load', async () => {
+    let reg: ServiceWorkerRegistration | undefined;
+    try {
+      reg = await navigator.serviceWorker.register('./sw.js');
+    } catch {
       /* sin modo offline, la app funciona igual */
+    }
+    if (!reg) return;
+    if (reg.waiting) void installed(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      w?.addEventListener('statechange', () => {
+        if (w.state === 'installed') void installed(w);
+      });
+    });
+    // Instalada, la app puede pasar días abierta en segundo plano: al volver a ella se mira si hay otra.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
     });
   });
+}
+
+/** Si hay una versión nueva esperando, la función que la activa y recarga; si no, null. */
+export function useUpdate(): (() => void) | null {
+  const [, force] = useState(0);
+  useEffect(() => {
+    const l = () => force((n) => n + 1);
+    listeners.add(l);
+    return () => {
+      listeners.delete(l);
+    };
+  }, []);
+  const w = waiting;
+  if (!w) return null;
+  return () => {
+    // Si otra pestaña ya la activó, basta con recargar.
+    if (w.state === 'activated') window.location.reload();
+    else w.postMessage('skip-waiting');
+  };
 }

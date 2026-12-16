@@ -1,11 +1,23 @@
-/* Service worker de TourPlay: precache del app shell y modo offline. */
-const CACHE = 'tourplay-__VERSION__';
+/*
+ * Service worker de TourPlay: precache del app shell y modo offline.
+ *
+ * Una versión nueva se instala y espera: no se activa sola, porque borraría la caché que aún usa
+ * la página abierta. La app avisa y, al pulsar «Actualizar», le pide que se active y recarga.
+ */
+const VERSION = '__VERSION__';
+const CACHE = 'tourplay-' + VERSION;
 const PRECACHE = __PRECACHE__;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()),
+    caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)),
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'skip-waiting') self.skipWaiting();
+  // La página pregunta qué versión trae, para no anunciar como nueva la que ya tiene.
+  if (event.data === 'version') event.ports[0]?.postMessage(VERSION);
 });
 
 self.addEventListener('activate', (event) => {

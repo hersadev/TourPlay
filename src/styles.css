@@ -89,6 +89,12 @@ mark.key { background: var(--mark); color: inherit; padding: 0 3px; border-radiu
 
 /* ---------- Estructura ---------- */
 .shell { min-height: 100dvh; display: flex; flex-direction: column; }
+.update-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(10px + var(--safe-top)) 16px 10px; background: var(--card); border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+.update-banner .btn { flex-shrink: 0; }
 .shell-main { flex: 1; padding-bottom: calc(84px + var(--safe-bottom)); overflow-x: clip; }
 .page { padding-bottom: 24px; }
 .topbar {

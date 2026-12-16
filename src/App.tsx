@@ -10,6 +10,7 @@ import { Profile } from './screens/Profile';
 import { Pronunciation } from './screens/Pronunciation';
 import { Review, ReviewSession } from './screens/Review';
 import { UnitScreen } from './screens/UnitScreen';
+import { useUpdate } from './services/install';
 import { usePacks } from './state/content';
 import { Redirect, useRoute } from './state/router';
 import { useStore } from './state/store';
@@ -17,10 +18,25 @@ import { useStore } from './state/store';
 /** Pantalla con la barra de pestañas abajo. */
 const Tabbed = ({ children }: { children: ReactNode }) => (
   <div className="shell">
+    <UpdateBanner />
     <main className="shell-main">{children}</main>
     <TabBar />
   </div>
 );
+
+/** Aviso de versión nueva. Solo entre pantallas, nunca a mitad de una lección. */
+function UpdateBanner() {
+  const update = useUpdate();
+  if (!update) return null;
+  return (
+    <div className="update-banner" role="status">
+      <span>Hay una versión nueva de TourPlay.</span>
+      <button type="button" className="btn btn-sm btn-ink" onClick={update}>
+        Actualizar
+      </button>
+    </div>
+  );
+}
 
 export function App() {
   const { progress } = useStore();

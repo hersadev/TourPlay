@@ -1,7 +1,12 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+
+/**
+ * Identificador de este build. Lo llevan la página y el service worker: así la app sabe si el
+ * service worker nuevo que espera trae otra versión o solo se había quedado atrás.
+ */
+const BUILD = Date.now().toString(36);
 
 /**
  * Genera `sw.js` al terminar el build con la lista exacta de ficheros
@@ -28,13 +33,12 @@ function serviceWorker(): Plugin {
         'icons/maskable-512.png',
       ];
       const precache = [...new Set([...statics, ...files])];
-      const version = createHash('sha1').update(precache.join('|') + Date.now()).digest('hex').slice(0, 10);
       const template = readFileSync(new URL('./src/sw-template.js', import.meta.url), 'utf8');
       this.emitFile({
         type: 'asset',
         fileName: 'sw.js',
         source: template
-          .replace('__VERSION__', version)
+          .replace('__VERSION__', BUILD)
           .replace('__PRECACHE__', JSON.stringify(precache)),
       });
     },
@@ -45,7 +49,7 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 
 export default defineConfig({
   base: './',
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  define: { __APP_VERSION__: JSON.stringify(pkg.version), __BUILD__: JSON.stringify(BUILD) },
   plugins: [react(), serviceWorker()],
   server: { port: 5176 },
 });
