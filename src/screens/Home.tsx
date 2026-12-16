@@ -1,3 +1,4 @@
+import { IosInstallCard } from '../components/InstallGuide';
 import { ProgressBar, TopBar, unitStyle } from '../components/ui';
 import { packMeta, sectorNames } from '../data';
 import { streak } from '../engine/dates';
@@ -63,6 +64,8 @@ export function Home() {
           </span>
         </button>
       )}
+
+      {progress.days.length > 0 && <IosInstallCard />}
 
       {!progress.level && (
         <button type="button" className="due-card" onClick={() => navigate('/nivel')}>

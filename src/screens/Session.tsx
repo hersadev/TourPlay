@@ -9,7 +9,10 @@ import { MicIcon, ProgressBar, Speak, Stamp, unitStyle } from '../components/ui'
 import { isScored, phraseOf, retry } from '../engine/session';
 import { heardOption } from '../engine/spoken';
 import { canListen, recognitionMessage, recognize, RecognitionError } from '../services/recognition';
+import { appUrl, share, stampImage, type ShareResult } from '../services/share';
 import { isNative, speak, stop } from '../services/speech';
+import { useWakeLock } from '../services/wakelock';
+import { streak } from '../engine/dates';
 import { useStore } from '../state/store';
 import type { Exercise, Partner, Variety } from '../types';
 
@@ -47,6 +50,8 @@ export function Session({ title, exercises, mode, color, lessonId, stamp, onExit
   const scoredTotal = useMemo(() => exercises.filter(isScored).length, [exercises]);
 
   useEffect(() => () => stop(), []);
+  // Pantalla encendida mientras dura la sesión (se escucha y se habla sin tocarla).
+  useWakeLock(!report);
 
   const entry = queue[i];
   const answered = queue.slice(0, i).filter((e) => !e.retry && isScored(e.ex)).length + (result && !entry?.retry && isScored(entry.ex) ? 1 : 0);
@@ -404,12 +409,25 @@ function Complete({
   next?: { label: string; go: () => void };
 }) {
   const perfect = score === 100;
+  const { progress } = useStore();
+  const stampRef = useRef<HTMLDivElement>(null);
+  const [shared, setShared] = useState<ShareResult | null>(null);
+  const days = streak(progress.days);
+  const shareStamp = async () => {
+    if (!stamp) return;
+    const svg = stampRef.current?.querySelector('svg');
+    const css = getComputedStyle(document.documentElement);
+    const line = days > 1 ? `🔥 ${days} días de racha · TourPlay` : 'TourPlay · inglés para turismo';
+    const image = svg ? await stampImage(svg, `Sello: ${stamp.label}`, line, { paper: css.getPropertyValue('--paper').trim() || '#f5efe3', ink: css.getPropertyValue('--ink').trim() || '#1d2b36', muted: css.getPropertyValue('--muted').trim() || '#5f6870' }) : null;
+    const streakText = days > 1 ? ` Llevo ${days} días seguidos.` : '';
+    setShared(await share({ title: 'TourPlay', text: `He sellado «${stamp.label}» en TourPlay, inglés profesional para turismo.${streakText}`, image }));
+  };
   const heading = { review: 'Repaso hecho', situations: 'Simulacro terminado', dictation: 'Dictado terminado', lesson: perfect ? 'Sin fallos' : 'Lección completada', roleplay: perfect ? 'Sin fallos' : 'Lección completada' }[mode];
   return (
     <div className="complete" style={unitStyle(color)}>
       <div className="complete-body">
         {stamp ? (
-          <div className="complete-stamp">
+          <div className="complete-stamp" ref={stampRef}>
             <Stamp label={stamp.label} icon={stamp.icon} color={color} done size={140} rotate={-12} />
           </div>
         ) : (
@@ -430,6 +448,16 @@ function Complete({
           </div>
         </div>
         {!perfect && (mode === 'lesson' || mode === 'roleplay' || mode === 'situations') && <p className="muted small">Lo que has fallado entra en tu repaso de hoy.</p>}
+        {stamp && (
+          <div className="share-row">
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => void shareStamp()}>
+              Compartir el sello
+            </button>
+            <p className="muted small" aria-live="polite">
+              {shared === 'copied' ? `Copiado. Pégalo donde quieras: ${appUrl()}` : shared === 'failed' ? 'No se ha podido compartir en este dispositivo.' : ''}
+            </p>
+          </div>
+        )}
       </div>
       <Foot>
         {next && (

@@ -32,3 +32,29 @@ export function downloadBackup(p: Progress) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/**
+ * Pide al navegador que no borre lo guardado para liberar espacio (ni, en Safari, tras 7 días
+ * sin abrir la web). No pregunta nada: Chrome lo concede según el uso, y Safari, a las apps
+ * instaladas. Se pide al empezar y tras cada sesión; si ya está concedido, no hace nada.
+ */
+export async function requestPersistence(): Promise<boolean> {
+  const s = typeof navigator !== 'undefined' ? navigator.storage : undefined;
+  if (!s?.persist) return false;
+  try {
+    return (await s.persisted()) || (await s.persist());
+  } catch {
+    return false;
+  }
+}
+
+/** Si lo guardado está protegido: true o false; null si el navegador no lo dice. */
+export async function isPersisted(): Promise<boolean | null> {
+  const s = typeof navigator !== 'undefined' ? navigator.storage : undefined;
+  if (!s?.persisted) return null;
+  try {
+    return await s.persisted();
+  } catch {
+    return null;
+  }
+}

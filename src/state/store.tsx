@@ -4,7 +4,7 @@ import { dayKey } from '../engine/dates';
 import { emptyProgress, touchDay } from '../engine/progress';
 import { schedule } from '../engine/srs';
 import { configureSpeech } from '../services/speech';
-import { load, save } from '../services/storage';
+import { load, requestPersistence, save } from '../services/storage';
 import { applyTheme, watchSystemTheme } from '../services/theme';
 import type { Level, Progress, Sector, Settings } from '../types';
 
@@ -47,6 +47,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => watchSystemTheme(() => ref.current.settings.theme), []);
 
   const finishSession = useCallback((r: SessionReport) => {
+    void requestPersistence();
     setProgress((p) => {
       const today = dayKey();
       const srs = { ...p.srs };
@@ -79,8 +80,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       progress,
       finishSession,
       readCuriosity,
-      setProfile: (profile, packs, level, placement) =>
-        setProgress((p) => ({ ...p, profile, packs, level, placement: placement ?? p.placement, onboarded: true })),
+      setProfile: (profile, packs, level, placement) => {
+        void requestPersistence();
+        setProgress((p) => ({ ...p, profile, packs, level, placement: placement ?? p.placement, onboarded: true }));
+      },
       setLevel: (level, placement) => setProgress((p) => ({ ...p, level, placement: placement ?? p.placement })),
       setSettings: (s) => setProgress((p) => ({ ...p, settings: { ...p.settings, ...s } })),
       replace: (next) => setProgress(next),

@@ -112,6 +112,14 @@ npm run dev      # http://localhost:5176 (también desde el móvil en la misma r
   importar desde el Perfil. Un progreso guardado con la versión 1 se migra al abrirlo: las frases
   y los juegos de rol que pasaron al paquete de Murcia conservan su repaso
   (`src/engine/migrate.ts`).
+- **Instalarla:** en Android y en Chrome, botón *Instalar* en el Perfil. En iPhone no existe ese
+  botón: quien ya tiene progreso ve en el inicio una tarjeta (que se puede cerrar) con los pasos
+  de Safari, y el Perfil los muestra siempre; desde el navegador de Instagram o Facebook se pide
+  abrirla en Safari. Al empezar y tras cada sesión se pide al navegador que **no borre lo
+  guardado** (`navigator.storage.persist()`), y el Perfil dice si lo tiene protegido.
+- **Pantalla encendida** durante las sesiones (`wakeLock`), para escuchar y hablar sin tocarla.
+- **Compartir el sello** al terminar un sector: una imagen con el sello y la racha, con la hoja
+  de compartir del móvil (o el texto copiado, donde no la hay).
 - **Versiones nuevas:** el service worker de una versión nueva se instala y espera. Entre
   pantallas (nunca a mitad de una lección) sale el aviso «Hay una versión nueva» y, al pulsar
   *Actualizar*, se activa y recarga. La página y el service worker llevan el mismo identificador

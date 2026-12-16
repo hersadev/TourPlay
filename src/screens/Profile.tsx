@@ -1,12 +1,13 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { IosSteps } from '../components/InstallGuide';
 import { ProgressBar, Stamp, TopBar } from '../components/ui';
 import { allLessons, curiositiesOf, packMeta, sectorNames, units } from '../data';
 import { streak } from '../engine/dates';
 import { curiositiesRead, doneLessons, learnedIds, levelNames, LEVELS, masteredCount, parseBackup, rank, unitComplete } from '../engine/progress';
-import { useInstallPrompt } from '../services/install';
+import { iosInstallHint, useInstallPrompt } from '../services/install';
 import { recognitionSupported } from '../services/recognition';
 import { referenceVoiceName, speak, speechSupported, useEnglishVoice } from '../services/speech';
-import { downloadBackup } from '../services/storage';
+import { downloadBackup, isPersisted } from '../services/storage';
 import { navigate } from '../state/router';
 import { useStore } from '../state/store';
 import type { Theme, Variety } from '../types';
@@ -19,6 +20,11 @@ export function Profile() {
   const file = useRef<HTMLInputElement>(null);
   const voice = useEnglishVoice();
   const install = useInstallPrompt();
+  const ios = iosInstallHint();
+  const [persisted, setPersisted] = useState<boolean | null>(null);
+  useEffect(() => {
+    void isPersisted().then(setPersisted);
+  }, []);
   const r = rank(progress.xp);
   const done = doneLessons(progress).length;
   const total = allLessons(progress.packs).length;
@@ -195,6 +201,12 @@ export function Profile() {
             ))}
           </div>
         </div>
+        {ios && (
+          <div className="setting-row wrap">
+            <span className="grow">Instalar como app en el iPhone (funciona sin conexión y no se pierde el progreso)</span>
+            <IosSteps />
+          </div>
+        )}
         {install && (
           <p className="setting-row">
             <span className="grow">Instalar como app (funciona sin conexión)</span>
@@ -208,7 +220,11 @@ export function Profile() {
       <h2 className="section-title">Tu progreso</h2>
       <div className="settings">
         <p className="setting-row">
-          <span className="grow small muted">Se guarda solo en este dispositivo. Descarga una copia para pasarlo a otro.</span>
+          <span className="grow small muted">
+            Se guarda solo en este dispositivo. Descarga una copia para pasarlo a otro.
+            {persisted === true && ' El navegador lo tiene protegido: no lo borrará para liberar espacio.'}
+            {persisted === false && ios && ' Mientras no instales la app, Safari puede borrarlo si pasas una semana sin abrirla.'}
+          </span>
         </p>
         <div className="setting-row wrap">
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => downloadBackup(progress)}>
