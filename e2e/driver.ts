@@ -75,6 +75,8 @@ export async function voices(page: Page, list: { name: string; lang: string }[] 
 export interface Plan {
   /** Fallar a propósito el turno n.º (desde 0) del alumno en un juego de rol, la primera vez. */
   failTurn?: number;
+  /** Fallar todos los turnos del alumno en un juego de rol, también sus repeticiones. */
+  failAllTurns?: boolean;
   /** En las parejas, cuántas veces unir mal el primer término con la traducción del segundo. */
   matchMistakes?: number;
 }
@@ -99,12 +101,13 @@ export async function playSession(page: Page, lessonId: string, plan: Plan = {})
   let turn = 0;
   let matchDone = false;
   for (let guard = 0; guard < 200; guard++) {
+    // Terminada, o sin vidas.
     if (await page.locator('.complete').isVisible()) return steps;
     const main = page.locator('.session-main');
     await expect(main).toBeVisible();
     const retry = await page.locator('.retry-tag').isVisible();
     const step = await answer(page, lesson, unit.sector, retry, {
-      failTurn: plan.failTurn === turn && !retry,
+      failTurn: plan.failAllTurns || (plan.failTurn === turn && !retry),
       matchMistakes: matchDone ? 0 : (plan.matchMistakes ?? 0),
     });
     if (step.kind === 'turn-me' && !retry) turn++;

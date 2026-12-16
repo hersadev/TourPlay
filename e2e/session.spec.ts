@@ -80,3 +80,23 @@ test('el turno repetido no enseña antes la respuesta en el hilo', async ({ page
   await expect(page.locator('.bubble.me')).toHaveCount(0);
   await expect(page.locator('.bubble.npc')).toHaveCount(1);
 });
+
+test('vidas: al quinto fallo la sesión vuelve a empezar desde el principio', async ({ page }) => {
+  await voices(page);
+  await onboarded(page, ['world-3']);
+  await page.goto('./#/leccion/world-rp-us');
+  await expect(page.locator('.lives')).toHaveText('♥ 5');
+  const steps = await playSession(page, 'world-rp-us', { failAllTurns: true });
+  expect(steps.filter((s) => s.ok === false)).toHaveLength(5);
+  await expect(page.locator('.out-of-lives h1')).toHaveText('Sin vidas');
+  // No se guarda nada del intento.
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('tourplay:v1')!));
+  expect(saved.lessons['world-rp-us']).toBeUndefined();
+  await page.getByRole('button', { name: 'Empezar de nuevo' }).click();
+  await expect(page.locator('.lives')).toHaveText('♥ 5');
+  await expect(page.locator('.retry-tag')).toBeHidden();
+  await expect(page.locator('.bubble.npc')).toHaveCount(1);
+  const again = await playSession(page, 'world-rp-us');
+  expect(again.filter((s) => s.ok === false)).toEqual([]);
+  await expect(page.locator('.complete h1')).toHaveText('Sin fallos');
+});

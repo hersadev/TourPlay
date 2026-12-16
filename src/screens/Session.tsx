@@ -1,7 +1,9 @@
 /**
  * Una sesión de ejercicios: lección, juego de rol, repaso o simulacro. Lo que se falla a la
  * primera vuelve al final una vez, salvo un turno del juego de rol, que se repite enseguida para
- * no romper la conversación. La nota cuenta solo los primeros intentos.
+ * no romper la conversación. La nota cuenta solo los primeros intentos. Hay cinco vidas: cada
+ * fallo, también en una repetición, quita una, y sin vidas la sesión empieza otra vez desde el
+ * principio sin guardar nada.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ExerciseView, Foot, highlight, type CheckResult } from '../components/Exercises';
@@ -38,8 +40,15 @@ interface Props {
 
 const XP_PER = { lesson: 10, roleplay: 10, review: 5, situations: 5, dictation: 5 } as const;
 export const PERFECT_BONUS = 20;
+export const LIVES = 5;
 
-export function Session({ title, exercises, mode, color, lessonId, stamp, onExit, next }: Props) {
+/** Cada intento es una sesión nueva: empezar de nuevo la monta otra vez, con todo a cero. */
+export function Session(props: Props) {
+  const [attempt, setAttempt] = useState(0);
+  return <Run key={attempt} {...props} onRestart={() => setAttempt((n) => n + 1)} />;
+}
+
+function Run({ title, exercises, mode, color, lessonId, stamp, onExit, next, onRestart }: Props & { onRestart: () => void }) {
   const { finishSession, progress } = useStore();
   const [queue, setQueue] = useState<Entry[]>(() => exercises.map((ex) => ({ ex, retry: false })));
   const [i, setI] = useState(0);
@@ -47,11 +56,13 @@ export function Session({ title, exercises, mode, color, lessonId, stamp, onExit
   const [firstRight, setFirstRight] = useState(0);
   const phraseResults = useRef<Record<string, boolean>>({});
   const [report, setReport] = useState<{ score: number; xp: number } | null>(null);
+  const [lives, setLives] = useState(LIVES);
+  const [out, setOut] = useState(false);
   const scoredTotal = useMemo(() => exercises.filter(isScored).length, [exercises]);
 
   useEffect(() => () => stop(), []);
   // Pantalla encendida mientras dura la sesión (se escucha y se habla sin tocarla).
-  useWakeLock(!report);
+  useWakeLock(!report && !out);
 
   const entry = queue[i];
   const answered = queue.slice(0, i).filter((e) => !e.retry && isScored(e.ex)).length + (result && !entry?.retry && isScored(entry.ex) ? 1 : 0);
@@ -60,6 +71,7 @@ export function Session({ title, exercises, mode, color, lessonId, stamp, onExit
     const { ex } = entry;
     if (!isScored(ex)) return advance();
     setResult(r);
+    if (!r.correct) setLives((n) => n - 1);
     const p = phraseOf(ex);
     if (!entry.retry) {
       if (r.correct) setFirstRight((n) => n + 1);
@@ -73,6 +85,11 @@ export function Session({ title, exercises, mode, color, lessonId, stamp, onExit
   function advance() {
     stop();
     setResult(null);
+    if (lives <= 0) {
+      setOut(true);
+      window.scrollTo(0, 0);
+      return;
+    }
     if (i + 1 < queue.length) {
       setI(i + 1);
       window.scrollTo(0, 0);
@@ -90,6 +107,7 @@ export function Session({ title, exercises, mode, color, lessonId, stamp, onExit
   }
 
   if (report) return <Complete {...report} title={title} color={color} stamp={stamp} mode={mode} onExit={onExit} next={next} />;
+  if (out) return <OutOfLives title={title} color={color} onRestart={onRestart} onExit={onExit} />;
   if (!entry) return null;
 
   const isChat = entry.ex.type === 'turn-npc' || entry.ex.type === 'turn-me';
@@ -101,6 +119,7 @@ export function Session({ title, exercises, mode, color, lessonId, stamp, onExit
         </button>
         <ProgressBar value={scoredTotal ? answered / scoredTotal : i / queue.length} color={color} />
         {entry.retry && <span className="retry-tag">Otra vez</span>}
+        <Lives left={lives} />
       </header>
       <main className="session-main" key={i}>
         {isChat ? (
@@ -109,15 +128,49 @@ export function Session({ title, exercises, mode, color, lessonId, stamp, onExit
           <ExerciseView ex={entry.ex} locked={!!result} onCheck={check} />
         )}
       </main>
-      {result && <Feedback ex={entry.ex} r={result} again={!entry.retry} onNext={advance} variety={progress.settings.variety} />}
+      {result && <Feedback ex={entry.ex} r={result} again={!entry.retry && lives > 0} lives={lives} onNext={advance} variety={progress.settings.variety} />}
+    </div>
+  );
+}
+
+// ---------- Vidas ----------
+
+function Lives({ left }: { left: number }) {
+  return (
+    <span className={left <= 1 ? 'lives last' : 'lives'} role="img" aria-label={left === 1 ? 'Te queda 1 vida' : `Te quedan ${left} vidas`}>
+      <span aria-hidden="true">♥</span> {left}
+    </span>
+  );
+}
+
+function OutOfLives({ title, color, onRestart, onExit }: { title: string; color: string; onRestart: () => void; onExit: () => void }) {
+  return (
+    <div className="complete out-of-lives" style={unitStyle(color)}>
+      <div className="complete-body">
+        <div className="complete-emoji" aria-hidden="true">
+          💔
+        </div>
+        <h1>Sin vidas</h1>
+        <p className="muted">{title}</p>
+        <p>Has fallado {LIVES} veces. Toca empezar esta sesión desde el principio.</p>
+        <p className="muted small">De este intento no se guarda nada.</p>
+      </div>
+      <Foot>
+        <button type="button" className="btn btn-ink btn-block" onClick={onRestart} autoFocus>
+          Empezar de nuevo
+        </button>
+        <button type="button" className="btn btn-secondary btn-block" onClick={onExit}>
+          Salir
+        </button>
+      </Foot>
     </div>
   );
 }
 
 // ---------- Corrección ----------
 
-/** `again`: lo fallado volverá (no se repite lo que ya era una repetición). */
-function Feedback({ ex, r, again, onNext, variety }: { ex: Exercise; r: CheckResult; again: boolean; onNext: () => void; variety: Variety }) {
+/** `again`: lo fallado volverá (no se repite lo que ya era una repetición). `lives`: las que quedan. */
+function Feedback({ ex, r, again, lives, onNext, variety }: { ex: Exercise; r: CheckResult; again: boolean; lives: number; onNext: () => void; variety: Variety }) {
   const solution = solutionOf(ex);
   const explain = ex.type === 'respond' ? ex.item.why : ex.type === 'formalize' ? ex.phrase.note : null;
   const alwaysShow = ex.type === 'gap' || ex.type === 'type-gap' || ex.type === 'respond' || ex.type === 'dictation' || ex.type === 'formalize';
@@ -168,6 +221,7 @@ function Feedback({ ex, r, again, onNext, variety }: { ex: Exercise; r: CheckRes
           </p>
         )}
         {explain && <p className="feedback-why">{explain}</p>}
+        {!r.correct && <p className="feedback-lives small">{lives === 0 ? 'Era tu última vida.' : lives === 1 ? 'Te queda 1 vida.' : `Te quedan ${lives} vidas.`}</p>}
         <button type="button" className={`btn btn-block ${r.correct ? 'btn-ok' : 'btn-bad'}`} onClick={onNext} autoFocus>
           Continuar
         </button>
