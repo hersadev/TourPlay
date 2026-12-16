@@ -1,4 +1,4 @@
-import type { Curiosity } from '../types';
+import type { Curiosity } from '../../../types';
 
 /**
  * Curiosidades de la Región contadas como un guía. Los datos se han elegido por estar bien
@@ -7,7 +7,7 @@ import type { Curiosity } from '../types';
  */
 export const curiosities: Curiosity[] = [
   {
-    id: 'new-new-city',
+    id: 'murcia-new-new-city',
     place: 'Cartagena',
     sector: 'heritage',
     title: 'La «Ciudad Nueva Nueva»',
@@ -26,7 +26,7 @@ export const curiosities: Curiosity[] = [
     },
   },
   {
-    id: 'hidden-theatre',
+    id: 'murcia-hidden-theatre',
     place: 'Cartagena',
     sector: 'heritage',
     title: 'Un teatro bajo las casas',
@@ -45,7 +45,7 @@ export const curiosities: Curiosity[] = [
     },
   },
   {
-    id: 'peral',
+    id: 'murcia-peral',
     place: 'Cartagena',
     sector: 'heritage',
     title: 'El submarino de Isaac Peral',
@@ -64,7 +64,7 @@ export const curiosities: Curiosity[] = [
     },
   },
   {
-    id: 'last-to-fall',
+    id: 'murcia-last-to-fall',
     place: 'Cartagena',
     sector: 'heritage',
     title: 'Refugios bajo la montaña',
@@ -102,7 +102,7 @@ export const curiosities: Curiosity[] = [
     },
   },
   {
-    id: 'cathedral-tower',
+    id: 'murcia-cathedral-tower',
     place: 'Murcia',
     sector: 'info',
     title: 'La torre que tardó dos siglos',
@@ -121,7 +121,7 @@ export const curiosities: Curiosity[] = [
     },
   },
   {
-    id: 'good-men',
+    id: 'murcia-good-men',
     place: 'Murcia',
     sector: 'fiesta',
     title: 'El Consejo de Hombres Buenos',
@@ -140,7 +140,7 @@ export const curiosities: Curiosity[] = [
     },
   },
   {
-    id: 'salzillo-crib',
+    id: 'murcia-salzillo-crib',
     place: 'Murcia',
     sector: 'museum',
     title: 'El belén de Salzillo',
@@ -159,7 +159,7 @@ export const curiosities: Curiosity[] = [
     },
   },
   {
-    id: 'mar-menor-islands',
+    id: 'murcia-mar-menor-islands',
     place: 'Mar Menor',
     sector: 'beach',
     title: 'Islas de volcán en una laguna',
@@ -178,7 +178,7 @@ export const curiosities: Curiosity[] = [
     },
   },
   {
-    id: 'lo-pagan-mud',
+    id: 'murcia-lo-pagan-mud',
     place: 'San Pedro del Pinatar',
     sector: 'beach',
     title: 'Los lodos de Lo Pagán',
@@ -197,7 +197,7 @@ export const curiosities: Curiosity[] = [
     },
   },
   {
-    id: 'cabo-de-palos',
+    id: 'murcia-cabo-de-palos',
     place: 'Cabo de Palos',
     sector: 'beach',
     title: 'Pecios en Cabo de Palos',
@@ -216,7 +216,7 @@ export const curiosities: Curiosity[] = [
     },
   },
   {
-    id: 'paparajote',
+    id: 'murcia-paparajote',
     place: 'Murcia',
     sector: 'food',
     title: 'El postre que no te comes entero',
@@ -235,7 +235,7 @@ export const curiosities: Curiosity[] = [
     },
   },
   {
-    id: 'asiatico',
+    id: 'murcia-asiatico',
     place: 'Cartagena',
     sector: 'food',
     title: 'El asiático, café de puerto',
@@ -254,7 +254,7 @@ export const curiosities: Curiosity[] = [
     },
   },
   {
-    id: 'wine-horses',
+    id: 'murcia-wine-horses',
     place: 'Caravaca de la Cruz',
     sector: 'fiesta',
     title: 'Los Caballos del Vino',
@@ -273,7 +273,7 @@ export const curiosities: Curiosity[] = [
     },
   },
   {
-    id: 'lorca-holy-week',
+    id: 'murcia-lorca-holy-week',
     place: 'Lorca',
     sector: 'fiesta',
     title: 'Blancos contra azules',
@@ -292,7 +292,7 @@ export const curiosities: Curiosity[] = [
     },
   },
   {
-    id: 'cieza-blossom',
+    id: 'murcia-cieza-blossom',
     place: 'Cieza',
     sector: 'fiesta',
     title: 'Cuando Cieza se pone rosa',
@@ -311,7 +311,7 @@ export const curiosities: Curiosity[] = [
     },
   },
   {
-    id: 'golf-winter',
+    id: 'murcia-golf-winter',
     place: 'Campo de Murcia',
     sector: 'golf',
     title: 'Golf al revés',
@@ -330,7 +330,7 @@ export const curiosities: Curiosity[] = [
     },
   },
   {
-    id: 'cruise-steps',
+    id: 'murcia-cruise-steps',
     place: 'Puerto de Cartagena',
     sector: 'cruise',
     title: 'Del barco al teatro en un paseo',

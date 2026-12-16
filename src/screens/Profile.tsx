@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { ProgressBar, Stamp, TopBar } from '../components/ui';
-import { allLessons, curiosities, sectorNames, units } from '../data';
+import { allLessons, curiositiesOf, packMeta, sectorNames, units } from '../data';
 import { streak } from '../engine/dates';
-import { curiositiesRead, learnedIds, masteredCount, parseBackup, rank, unitComplete } from '../engine/progress';
+import { curiositiesRead, doneLessons, learnedIds, masteredCount, parseBackup, rank, unitComplete } from '../engine/progress';
 import { useInstallPrompt } from '../services/install';
 import { speak, speechSupported, useEnglishVoice } from '../services/speech';
 import { downloadBackup } from '../services/storage';
@@ -18,7 +18,8 @@ export function Profile() {
   const voice = useEnglishVoice();
   const install = useInstallPrompt();
   const r = rank(progress.xp);
-  const done = allLessons().filter((l) => progress.lessons[l.id]).length;
+  const done = doneLessons(progress).length;
+  const total = allLessons(progress.packs).length;
   const s = progress.settings;
 
   if (editing) return <Onboarding editing onDone={() => setEditing(false)} />;
@@ -27,7 +28,7 @@ export function Profile() {
     try {
       const parsed = parseBackup(JSON.parse(await f.text()));
       if (!parsed) throw new Error();
-      replace(parsed);
+      replace({ ...parsed, onboarded: true });
       setMsg('Progreso importado.');
     } catch {
       setMsg('Ese fichero no es una copia de TourPlay.');
@@ -51,7 +52,7 @@ export function Profile() {
         </div>
         <div>
           <strong>
-            {done}/{allLessons().length}
+            {done}/{total}
           </strong>
           <span>lecciones</span>
         </div>
@@ -61,7 +62,7 @@ export function Profile() {
         </div>
         <div>
           <strong>
-            {curiositiesRead(progress)}/{curiosities.length}
+            {curiositiesRead(progress)}/{curiositiesOf(progress.packs).length}
           </strong>
           <span>curiosidades</span>
         </div>
@@ -74,10 +75,16 @@ export function Profile() {
         ))}
       </div>
 
-      <h2 className="section-title">Tus sectores</h2>
+      <h2 className="section-title">Destinos y sectores</h2>
       <div className="settings">
         <p className="setting-row">
-          <span className="grow">{progress.profile.length ? progress.profile.map((p) => sectorNames[p]).join(', ') : 'Ruta completa, sin sector'}</span>
+          <span className="grow">
+            {progress.packs.map((id) => packMeta(id)?.name).filter(Boolean).join(', ')}
+            <span className="muted small">
+              {' · '}
+              {progress.profile.length ? progress.profile.map((p) => sectorNames[p]).join(', ') : 'todos los sectores'}
+            </span>
+          </span>
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditing(true)}>
             Cambiar
           </button>
@@ -173,7 +180,7 @@ export function Profile() {
         </div>
         {msg && <p className="setting-row small">{msg}</p>}
       </div>
-      <p className="center muted small pad">TourPlay {__APP_VERSION__} · Inglés británico para turismo · Región de Murcia</p>
+      <p className="center muted small pad">TourPlay {__APP_VERSION__} · Inglés británico para turismo</p>
     </div>
   );
 }

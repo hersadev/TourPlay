@@ -8,6 +8,7 @@ import { Onboarding } from './screens/Onboarding';
 import { Profile } from './screens/Profile';
 import { Review, ReviewSession } from './screens/Review';
 import { UnitScreen } from './screens/UnitScreen';
+import { usePacks } from './state/content';
 import { Redirect, useRoute } from './state/router';
 import { useStore } from './state/store';
 
@@ -22,8 +23,16 @@ const Tabbed = ({ children }: { children: ReactNode }) => (
 export function App() {
   const { progress } = useStore();
   const [first = '', second] = useRoute();
+  const packs = usePacks(progress.onboarded ? progress.packs : []);
 
   if (!progress.onboarded) return <Onboarding />;
+  if (packs !== 'ready') {
+    return (
+      <div className="loading" role="status">
+        {packs === 'loading' ? 'Cargando tu destino…' : 'No se ha podido descargar tu destino. Se reintentará al volver la conexión.'}
+      </div>
+    );
+  }
 
   switch (first) {
     case '':

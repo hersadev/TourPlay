@@ -1,29 +1,38 @@
 # TourPlay
 
-Inglés profesional para trabajar en turismo en la Región de Murcia, en español y para nivel
-**B1–B2**. Frases técnicas de cada sector, situaciones con clientes en las que se elige la
-respuesta profesional (y se explica por qué las demás no valen), juegos de rol, un glosario
-técnico y curiosidades de la zona contadas como lo haría un guía. Se instala como app desde el
-navegador y funciona sin conexión.
+Inglés profesional para trabajar en turismo, en español y para nivel **B1–B2**. Frases técnicas
+de cada sector, situaciones con clientes en las que se elige la respuesta profesional (y se
+explica por qué las demás no valen), juegos de rol, un glosario técnico y curiosidades del destino
+contadas como lo haría un guía. Se instala como app desde el navegador y funciona sin conexión.
 
-La ruta es un pasaporte: cada **destino** es un sector con ejemplos reales de la Región y, al
-terminarlo, se gana su sello.
+El contenido tiene dos capas:
 
-| Destino | Lugar | Qué se practica |
+- **Inglés del sector (núcleo).** Nueve sectores con frases que valen en cualquier destino:
+  *«The cathedral is a five-minute walk from here»*, *«Have you booked a tee time?»*, *«All
+  aboard time is half past five»*. No nombran ningún lugar concreto.
+- **Paquetes de destino.** Cada destino añade a cada sector sus lecciones locales, un juego de rol
+  con un turista y sus curiosidades. Se elige en la bienvenida (y se cambia o se combina desde el
+  Perfil, por ejemplo para un guía que trabaja en dos provincias). Cada paquete se descarga
+  aparte, solo si se ha elegido.
+
+La ruta es un pasaporte: dentro de cada sector se hace primero el núcleo y después las lecciones
+locales; al terminarlo todo se gana su sello.
+
+| Sector | Núcleo | Región de Murcia (primer paquete) |
 |---|---|---|
-| 🗺️ Oficina de turismo | Murcia | Atender en el mostrador, indicar el camino, recomendar |
-| 🏛️ 3.000 años de historia | Cartagena | Teatro Romano, Muralla Púnica, el Peral, lenguaje del guía |
-| 🚢 Cruceros | Puerto de Cartagena | *All aboard*, excursiones en tierra, pasajeros perdidos |
-| 🖼️ Museos | Murcia y Cartagena | Taquilla, Salzillo, ARQUA, accesibilidad |
-| ⛳ Golf | Mar Menor y Campo de Murcia | *Tee times*, *green fees*, etiqueta, temporada |
-| 🏖️ Sol, playa y naturaleza | Mar Menor y costa | La Manga, Lo Pagán, Calblanque, buceo en Cabo de Palos |
-| 🍷 Gastronomía y restauración | Toda la Región | Alergias, zarangollo, marinera, asiático, vinos con DO |
-| 🛎️ Recepción de hotel | Toda la Región | Check-in, quejas, traslados desde Corvera, fianzas |
-| 🎉 Interior, fiestas y curiosidades | Interior y capital | Caravaca, Caballos del Vino, Lorca, Cieza, Bando de la Huerta |
+| 🗺️ Oficina de turismo | Mostrador, indicaciones, recomendaciones | Murcia a pie · un día en Murcia |
+| 🏛️ Patrimonio y visitas guiadas | Fechas, idioma del guía, edificios y estilos | Cartagena, de Qart Hadasht a la base naval · Teatro Romano |
+| 🚢 Cruceros y puerto | *All aboard*, excursiones en tierra, pasajeros perdidos | Escala en Cartagena · seis horas en tierra |
+| 🖼️ Museos | Taquilla, presentar una colección, familias y accesibilidad | Museos de Murcia y Cartagena · taquilla del ARQUA |
+| ⛳ Golf | *Tee times*, *green fees*, etiqueta, temporada | Golf en la Región · reserva en el resort |
+| 🏖️ Sol, playa y naturaleza | Playas y calas, banderas y socorristas, parques y buceo | Mar Menor y costa · recepción en La Manga |
+| 🍷 Gastronomía y restauración | Tomar nota, explicar un plato, vinos y productos | Platos murcianos, vinos con DO · una mesa en Murcia |
+| 🛎️ Recepción de hotel | Check-in, quejas, traslados, fianzas | Alojarse en la Región · llegada tarde |
+| 🎉 Fiestas y tradiciones | Peregrinaciones, desfiles, Semana Santa, fórmulas de guía | Caravaca, Lorca, Cieza, Bando de la Huerta · guía en el Bando |
 
-Cada destino tiene tres lecciones de frases y situaciones y un juego de rol final con un turista
-(británico, irlandés, escocés o canadiense). En total: 36 lecciones, 162 frases, 54 situaciones,
-151 términos de glosario (falsos amigos incluidos) y 18 curiosidades.
+El núcleo tiene 27 lecciones, 162 frases y 54 situaciones; el paquete de Murcia, 21 lecciones
+(12 de frases y 9 juegos de rol), 68 frases, 25 situaciones y 18 curiosidades. El glosario tiene
+151 términos, falsos amigos incluidos.
 
 ```bash
 npm install
@@ -48,27 +57,45 @@ npm run dev      # http://localhost:5176 (también desde el móvil en la misma r
 - **Juego de rol:** una conversación completa en forma de chat con un turista.
 - **Repaso:** repetición espaciada (1, 3, 7, 14 y 30 días); lo fallado vuelve el mismo día.
   También hay práctica libre y un *simulacro de mostrador* con situaciones de lecciones hechas.
-- **Cuéntalo:** curiosidades de la Región escritas como un guía, con audio, traducción,
+- **Cuéntalo:** curiosidades de los destinos elegidos escritas como un guía, con audio, traducción,
   vocabulario y una pregunta de comprensión.
 - La voz es la del propio dispositivo (Web Speech API), en inglés británico si lo hay.
-- El progreso se guarda en `localStorage` (`tourplay:v1`) y se puede exportar e importar desde
-  el Perfil.
+- El progreso se guarda en `localStorage` (clave `tourplay:v1`, formato v2) y se puede exportar e
+  importar desde el Perfil. Un progreso guardado con la versión 1 se migra al abrirlo: las frases
+  y los juegos de rol que pasaron al paquete de Murcia conservan su repaso
+  (`src/engine/migrate.ts`).
 
 ## Estructura
 
 ```
 src/
-  data/units/     un fichero por destino: frases, situaciones y juego de rol
-  data/glossary.ts, data/curiosities.ts
-  engine/         sesiones, corrección de respuestas, repaso espaciado, progreso
-  screens/        pantallas (ruta, destino, sesión, repaso, glosario, curiosidades, perfil)
-  components/     ejercicios y piezas de interfaz
-scripts/verify.ts comprobaciones de contenido y simulación
+  data/units/          núcleo: un fichero por sector (frases y situaciones sin lugares concretos)
+  data/packs/meta.ts   lista de paquetes y cómo cargar cada uno (import dinámico)
+  data/packs/<id>/     un paquete: lecciones locales por sector, curiosidades y nombres propios
+  data/index.ts        registro de contenido: núcleo + paquetes cargados
+  data/glossary.ts
+  engine/              sesiones, corrección, repaso espaciado, progreso y migración
+  screens/             pantallas (ruta, sector, sesión, repaso, glosario, curiosidades, perfil)
+  components/          ejercicios y piezas de interfaz
+scripts/verify.ts      comprobaciones de contenido y simulación
 ```
 
-Para añadir contenido basta con editar `src/data/`. `npm run verify` comprueba, entre otras
-cosas, que el término técnico de cada frase aparece en ella, que ninguna opción incorrecta
-coincide con la buena y que todas las sesiones generadas se pueden resolver.
+### Añadir un destino
+
+1. Crear `src/data/packs/<id>/` con un fichero por sector (`export const golf: Lesson[]`, …),
+   `curiosities.ts` e `index.ts`, que exporta por defecto el `Pack` con su lista `placeNames`.
+2. Darlo de alta en `src/data/packs/meta.ts` (ficha y cargador).
+3. `npm run verify`.
+
+Los ids van con el del paquete delante (`<id>-golf-1`, `<id>-golf-1-3`, `<id>-golf-rp`), y cada
+sector acaba en un juego de rol. El build lo saca en su propio fichero y no lo mete en la
+precache del service worker: se descarga al elegirlo y desde entonces queda en caché.
+
+`npm run verify` comprueba, entre otras cosas, que el término técnico de cada frase aparece en
+ella, que ninguna opción incorrecta coincide con la buena, que todas las sesiones generadas se
+pueden resolver, que **ninguna frase del núcleo nombra un lugar** de la lista `placeNames` de
+algún paquete, que **cada paquete cubre los nueve sectores** y que la migración de v1 lleva cada
+frase y lección a una que existe.
 
 ## Despliegue
 

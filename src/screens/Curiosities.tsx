@@ -1,26 +1,27 @@
 import { useMemo, useState } from 'react';
 import { Speak, TopBar, unitStyle } from '../components/ui';
-import { curiosities, units } from '../data';
+import { curiositiesOf, packMeta, sectorColor } from '../data';
 import { shuffle } from '../engine/random';
 import { curiositiesRead } from '../engine/progress';
 import { speak, stop } from '../services/speech';
 import { goBack, navigate, Redirect } from '../state/router';
 import { CURIOSITY_XP, useStore } from '../state/store';
 
-const colorOf = (sector: string) => units.find((u) => u.sector === sector)?.color ?? '#b0472a';
 
 export function Curiosities() {
   const { progress } = useStore();
   const read = curiositiesRead(progress);
+  const curiosities = curiositiesOf(progress.packs);
+  const names = progress.packs.map((id) => packMeta(id)?.name).filter(Boolean).join(' y ');
   return (
     <div className="page">
       <TopBar title="Cuéntalo como un guía" />
       <p className="muted pad-x">
-        Historias y datos curiosos de la Región, escritos como los contaría un guía. Escúchalos, léelos en voz alta y contesta la pregunta: {read}/{curiosities.length} leídas.
+        Historias y datos curiosos de {names}, escritos como los contaría un guía. Escúchalos, léelos en voz alta y contesta la pregunta: {read}/{curiosities.length} leídas.
       </p>
       <div className="curio-list">
         {curiosities.map((c) => (
-          <button key={c.id} type="button" className="curio-card" style={unitStyle(colorOf(c.sector))} onClick={() => navigate(`/curiosidades/${c.id}`)}>
+          <button key={c.id} type="button" className="curio-card" style={unitStyle(sectorColor(c.sector))} onClick={() => navigate(`/curiosidades/${c.id}`)}>
             <span className="curio-place">{c.place}</span>
             <span className="curio-title">{c.title}</span>
             <span className="curio-state">{progress.curiosities[c.id] ? '✓ Leída' : `+${CURIOSITY_XP} XP`}</span>
@@ -32,7 +33,8 @@ export function Curiosities() {
 }
 
 export function CuriosityReader({ id }: { id: string }) {
-  const { readCuriosity } = useStore();
+  const { progress, readCuriosity } = useStore();
+  const curiosities = curiositiesOf(progress.packs);
   const c = curiosities.find((x) => x.id === id);
   const [showEs, setShowEs] = useState(false);
   const [tries, setTries] = useState<string[]>([]);
@@ -44,7 +46,7 @@ export function CuriosityReader({ id }: { id: string }) {
   const next = curiosities[index + 1];
 
   return (
-    <div className="page reader" style={unitStyle(colorOf(c.sector))}>
+    <div className="page reader" style={unitStyle(sectorColor(c.sector))}>
       <TopBar
         left={
           <button

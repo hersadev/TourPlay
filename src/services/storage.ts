@@ -1,16 +1,14 @@
 import { emptyProgress, parseBackup } from '../engine/progress';
 import type { Progress } from '../types';
 
+/** La clave no cambia con la versión del progreso (va dentro, en `v`); index.html la lee para el tema. */
 export const STORAGE_KEY = 'tourplay:v1';
 
 export function load(): Progress {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return emptyProgress();
-    const parsed = parseBackup(JSON.parse(raw));
-    if (!parsed) return emptyProgress();
-    // parseBackup da por hecha la bienvenida (es para importar); aquí se respeta lo guardado.
-    return { ...parsed, onboarded: !!(JSON.parse(raw) as Progress).onboarded };
+    return parseBackup(JSON.parse(raw)) ?? emptyProgress();
   } catch {
     return emptyProgress();
   }

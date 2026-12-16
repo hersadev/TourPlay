@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { findLesson, nextLesson } from '../data';
+import { findLesson, nextInUnit, unitLessons } from '../data';
 import { isUnlocked } from '../engine/progress';
 import { buildLesson } from '../engine/session';
 import { speechSupported } from '../services/speech';
@@ -17,9 +17,9 @@ export function LessonRoute({ id }: { id: string }) {
   const { unit, lesson } = found;
   if (!isUnlocked(progress, unit, lesson)) return <Redirect to={`/destino/${unit.id}`} />;
 
-  const after = nextLesson(id);
-  const afterUnit = after ? findLesson(after.id)?.unit : undefined;
-  const sealsUnit = unit.lessons[unit.lessons.length - 1].id === id;
+  const after = nextInUnit(id, progress.packs);
+  // El sello se gana con la última lección del sector que quede por hacer.
+  const sealsUnit = unitLessons(unit, progress.packs).every((l) => l.id === id || progress.lessons[l.id]);
 
   return (
     <Session
@@ -32,7 +32,7 @@ export function LessonRoute({ id }: { id: string }) {
       stamp={sealsUnit ? { label: unit.title, icon: unit.icon } : undefined}
       onExit={() => goBack(`/destino/${unit.id}`)}
       next={
-        after && afterUnit?.id === unit.id
+        after
           ? { label: `Siguiente: ${after.title}`, go: () => navigate(`/leccion/${after.id}`, { replace: true }) }
           : undefined
       }

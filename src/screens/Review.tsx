@@ -1,28 +1,28 @@
 import { useMemo } from 'react';
 import { TopBar } from '../components/ui';
-import { findLesson, findPhrase, units } from '../data';
-import { dueIds, isDone, learnedIds, masteredCount } from '../engine/progress';
+import { findPhrase, respondsOf, units } from '../data';
+import { dueIds, isDone, learnedIds, lessonsOf, masteredCount } from '../engine/progress';
 import { sample } from '../engine/random';
 import { buildReview, buildSituations } from '../engine/session';
 import { speechSupported } from '../services/speech';
 import { goBack, navigate } from '../state/router';
 import { useStore } from '../state/store';
-import type { Respond } from '../types';
+import type { Progress, Respond } from '../types';
 import { Session } from './Session';
 
 const REVIEW_SIZE = 12;
 const SITUATIONS_SIZE = 8;
 
-/** Las situaciones de las lecciones ya hechas. */
-function doneSituations(isLessonDone: (id: string) => boolean): Respond[] {
-  return units.flatMap((u) => u.lessons.filter((l) => isLessonDone(l.id)).flatMap((l) => l.respond ?? []));
+/** Las situaciones de las lecciones ya hechas (núcleo y destinos elegidos). */
+function doneSituations(p: Progress): Respond[] {
+  return respondsOf(units.flatMap((u) => lessonsOf(p, u).filter((l) => isDone(p, l.id))));
 }
 
 export function Review() {
   const { progress } = useStore();
   const due = dueIds(progress).length;
   const learned = learnedIds(progress).length;
-  const situations = doneSituations((id) => isDone(progress, id)).length;
+  const situations = doneSituations(progress).length;
   const mastered = masteredCount(progress);
 
   return (
@@ -88,12 +88,12 @@ export function ReviewSession({ kind }: { kind: 'frases' | 'libre' | 'situacione
   const { progress } = useStore();
   const voice = speechSupported();
   const exercises = useMemo(() => {
-    if (kind === 'situaciones') return buildSituations(sample(doneSituations((id) => isDone(progress, id)), SITUATIONS_SIZE));
+    if (kind === 'situaciones') return buildSituations(sample(doneSituations(progress), SITUATIONS_SIZE));
     const ids = kind === 'frases' ? dueIds(progress) : learnedIds(progress);
     const picked = sample(ids, REVIEW_SIZE)
       .map((id) => findPhrase(id))
       .filter((x) => !!x)
-      .map((x) => ({ phrase: x.phrase, unit: findLesson(x.lesson.id)!.unit }));
+      .map((x) => ({ phrase: x.phrase, unit: x.unit }));
     return buildReview(picked, { speech: voice });
   }, [kind]);
 

@@ -4,12 +4,10 @@ import { ph } from '../helpers';
 export const hotel: Unit = {
   id: 'hotel',
   sector: 'hotel',
-  place: 'Toda la Región',
   title: 'Recepción de hotel',
   icon: '🛎️',
   color: '#2c3c6e',
-  intro:
-    'Check-in y check-out, peticiones, quejas y traslados desde el aeropuerto de Corvera: el inglés de recepción, de principio a fin.',
+  intro: 'Check-in y check-out, peticiones, quejas, traslados y pagos: el inglés de recepción, de principio a fin.',
   lessons: [
     {
       id: 'hotel-1',
@@ -18,18 +16,16 @@ export const hotel: Unit = {
       kind: 'learn',
       phrases: [
         ph('hotel-1-1', 'Do you have a reservation with us?', '¿Tiene una reserva con nosotros?', 'reservation',
-          '«Reservation» y «booking» significan lo mismo; «booking» es más británico.',
-          ['Do you have a booking with us?']),
+          '«Reservation» y «booking» significan lo mismo; «booking» es más británico.', ['Do you have a booking with us?']),
         ph('hotel-1-2', 'Could I see your passport, please?', '¿Me permite su pasaporte, por favor?', 'passport',
           '«Could I see…?» es la forma educada de pedir un documento. «Give me your passport» suena a orden.'),
         ph('hotel-1-3', 'Breakfast is served from seven until half past ten.', 'El desayuno se sirve de siete a diez y media.', 'served',
-          'Los horarios del hotel van en pasiva: «is served», «is open», «is available».',
-          ['Breakfast is served from seven to half past ten.']),
+          'Los horarios del hotel van en pasiva: «is served», «is open», «is available».', ['Breakfast is served from seven to half past ten.']),
         ph('hotel-1-4', 'Check-out is at twelve noon.', 'La salida es a las doce del mediodía.', 'Check-out',
           '«Check-out» con guion es el nombre; «to check out» (sin guion) es el verbo.'),
         ph('hotel-1-5', 'We can offer you an upgrade to a sea-view room.', 'Podemos ofrecerle una mejora a una habitación con vistas al mar.', 'upgrade',
           'Un «upgrade» es subir de categoría. «Sea-view» lleva guion cuando va delante del nombre.'),
-        ph('hotel-1-6', "Here's your key card. The lifts are just behind you.", 'Aquí tiene su tarjeta. Los ascensores están justo detrás de usted.', 'key card',
+        ph('hotel-1-6', 'Here\'s your key card. The lifts are just behind you.', 'Aquí tiene su tarjeta. Los ascensores están justo detrás de usted.', 'key card',
           '«Here\'s…» o «Here you are» al entregar algo: es más natural que «Take».'),
       ],
       respond: [
@@ -37,16 +33,22 @@ export const hotel: Unit = {
           context: 'Llega un huésped con maletas a las once de la mañana. El check-in es a las tres.',
           npc: 'Hi, can I check in now? I know it\'s a bit early.',
           npcEs: 'Hola, ¿puedo hacer el check-in ya? Sé que es un poco pronto.',
-          answer: "I'm afraid your room isn't ready yet, but we can store your luggage until three.",
-          wrong: ['No, the check-in is at three. Come back later.', "Your room is not prepared. You can leave the baggages."],
+          answer: 'I\'m afraid your room isn\'t ready yet, but we can store your luggage until three.',
+          wrong: [
+            'No, the check-in is at three. Come back later.',
+            'Your room is not prepared. You can leave the baggages.',
+          ],
           why: '«Luggage» y «baggage» son incontables: nunca llevan -s. Y siempre se ofrece una solución.',
         },
         {
           context: 'Un huésped pregunta por el desayuno.',
           npc: 'What time is breakfast?',
           npcEs: '¿A qué hora es el desayuno?',
-          answer: "It's served from seven until half past ten in the restaurant on the ground floor.",
-          wrong: ['From seven to ten and half, in the floor zero.', 'Breakfast is from seven and the half past ten, in the low floor.'],
+          answer: 'It\'s served from seven until half past ten in the restaurant on the ground floor.',
+          wrong: [
+            'From seven to ten and half, in the floor zero.',
+            'Breakfast is from seven and the half past ten, in the low floor.',
+          ],
           why: 'Las diez y media es «half past ten». La planta baja es «ground floor» en el Reino Unido; «floor zero» no existe.',
         },
       ],
@@ -57,12 +59,10 @@ export const hotel: Unit = {
       goal: 'Disculparse, resolver y ofrecer algo más',
       kind: 'learn',
       phrases: [
-        ph('hotel-2-1', "I'm sorry to hear that. I'll send someone up straight away.", 'Siento mucho oír eso. Ahora mismo le mando a alguien.', 'straight away',
-          '«Straight away» (británico) o «right away»: «ahora mismo». «I\'ll» expresa una decisión en el momento.',
-          ["I'm sorry to hear that. I'll send someone up right away."]),
+        ph('hotel-2-1', 'I\'m sorry to hear that. I\'ll send someone up straight away.', 'Siento mucho oír eso. Ahora mismo le mando a alguien.', 'straight away',
+          '«Straight away» (británico) o «right away»: «ahora mismo». «I\'ll» expresa una decisión en el momento.', ['I\'m sorry to hear that. I\'ll send someone up right away.']),
         ph('hotel-2-2', 'I do apologise for the inconvenience.', 'Le pido disculpas por las molestias.', 'inconvenience',
-          '«I do apologise» es más enfático y formal que «sorry». «Apologise» se escribe con -s en el Reino Unido.',
-          ['I do apologize for the inconvenience.']),
+          '«I do apologise» es más enfático y formal que «sorry». «Apologise» se escribe con -s en el Reino Unido.', ['I do apologize for the inconvenience.']),
         ph('hotel-2-3', 'Would you like me to book a table for you?', '¿Quiere que le reserve una mesa?', 'book a table',
           '«Would you like me to…?» es la estructura perfecta para ofrecer un servicio.'),
         ph('hotel-2-4', 'We can move you to a quieter room on a higher floor.', 'Podemos cambiarle a una habitación más tranquila en una planta más alta.', 'quieter',
@@ -75,18 +75,21 @@ export const hotel: Unit = {
       respond: [
         {
           context: 'Un huésped llama a recepción: el aire acondicionado no funciona.',
-          npc: "The air conditioning in my room isn't working and it's boiling.",
+          npc: 'The air conditioning in my room isn\'t working and it\'s boiling.',
           npcEs: 'El aire acondicionado de mi habitación no funciona y hace un calor horrible.',
-          answer: "I'm so sorry to hear that. I'll send someone up straight away.",
-          wrong: ['Sorry. Maintenance will go when they can.', "Ah, it's normal, it's very old. I send someone."],
+          answer: 'I\'m so sorry to hear that. I\'ll send someone up straight away.',
+          wrong: ['Sorry. Maintenance will go when they can.', 'Ah, it\'s normal, it\'s very old. I send someone.'],
           why: 'Disculpa + acción inmediata. Nunca quites importancia a una queja («it\'s normal»). Y «I\'ll send», no «I send», para lo que decides ahora.',
         },
         {
           context: 'Una huésped se queja del ruido de la calle por la noche.',
-          npc: "We couldn't sleep last night. The street noise was unbearable.",
+          npc: 'We couldn\'t sleep last night. The street noise was unbearable.',
           npcEs: 'Anoche no pudimos dormir. El ruido de la calle era insoportable.',
           answer: 'I do apologise. We can move you to a quieter room on a higher floor.',
-          wrong: ["Sorry, it's the city. We can't do nothing.", 'I apologise you. You can change to a room more quiet.'],
+          wrong: [
+            'Sorry, it\'s the city. We can\'t do nothing.',
+            'I apologise you. You can change to a room more quiet.',
+          ],
           why: '«Apologise» no lleva persona detrás («apologise to you»). El comparativo es «quieter», no «more quiet». Y «can\'t do nothing» es una doble negación: «can\'t do anything».',
         },
       ],
@@ -107,79 +110,33 @@ export const hotel: Unit = {
           'El IVA es «VAT» (value added tax). Se dice letra a letra: «V-A-T».'),
         ph('hotel-3-5', 'Could I have your room number, please?', '¿Me dice su número de habitación, por favor?', 'room number',
           '«Could I have…?» es la forma educada de pedir un dato.'),
-        ph('hotel-3-6', 'Your flight leaves from Región de Murcia International Airport, in Corvera.', 'Su vuelo sale del Aeropuerto Internacional de la Región de Murcia, en Corvera.', 'International Airport',
-          'Los británicos lo conocen a veces como «Murcia airport» o por su código, RMU.'),
+        ph('hotel-3-6', 'Your transfer will pick you up at the main entrance.', 'El traslado le recogerá en la entrada principal.', 'main entrance',
+          '«To pick someone up» es recoger a alguien. «Entrance» es la entrada como lugar; «ticket», la entrada impresa.'),
       ],
       respond: [
         {
           context: 'Un huésped sale hacia el aeropuerto y pregunta cuánto se tarda.',
-          npc: "How long does it take to get to the airport?",
+          npc: 'How long does it take to get to the airport?',
           npcEs: '¿Cuánto se tarda en llegar al aeropuerto?',
           answer: 'About half an hour by car. Would you like me to call you a taxi?',
-          wrong: ['It takes more or less a half hour. I call you a taxi?', 'Half an hour. Do you want I call a taxi?'],
+          wrong: [
+            'It takes more or less a half hour. I call you a taxi?',
+            'Half an hour. Do you want I call a taxi?',
+          ],
           why: 'Para ofrecer algo: «Would you like me to…?». «Do you want I call» es un calco del español.',
         },
         {
           context: 'Al pagar, una huésped pregunta por un cargo de 100 € en su tarjeta.',
           npc: 'Why was I charged a hundred euros when I arrived?',
           npcEs: '¿Por qué me cobraron cien euros al llegar?',
-          answer: "That was the deposit. It'll be refunded to your card when you check out.",
-          wrong: ['It was the fiance, we return it at the exit.', 'Is the deposit, we give back the money in the out.'],
+          answer: 'That was the deposit. It\'ll be refunded to your card when you check out.',
+          wrong: [
+            'It was the fiance, we return it at the exit.',
+            'Is the deposit, we give back the money in the out.',
+          ],
           why: '«Fiancé» es «prometido». La fianza es «deposit» y se «refund» (reembolsa).',
         },
       ],
-    },
-    {
-      id: 'hotel-4',
-      title: 'Llegada tarde',
-      goal: 'Resolver la llegada de un huésped cansado y con un problema',
-      kind: 'roleplay',
-      roleplay: {
-        scene: 'Recepción de un hotel en el centro de Murcia, a las once y media de la noche. Llega Declan tras un vuelo con retraso.',
-        partner: { name: 'Declan', from: 'Dublín, Irlanda', avatar: '👨🏼', voice: 'm' },
-        turns: [
-          { npc: "Hi, sorry it's so late. My flight was delayed. I've got a reservation.", es: 'Hola, perdone que sea tan tarde. Mi vuelo se retrasó. Tengo una reserva.' },
-          {
-            me: {
-              answer: "Don't worry at all. Welcome! Could I see your passport, please?",
-              wrong: ['No problem. Give me your passport.', 'Is not a problem. The passport?'],
-              hint: 'Tranquilízale, dale la bienvenida y pide el pasaporte.',
-            },
-          },
-          { npc: "Here you go. Is the restaurant still open? I'm starving.", es: 'Aquí tiene. ¿Sigue abierto el restaurante? Me muero de hambre.' },
-          {
-            me: {
-              answer: "I'm afraid the restaurant is closed, but room service is available until midnight.",
-              wrong: ['No, the restaurant is closed. Sorry.', 'The restaurant closed, but you can ask food in the room.'],
-              hint: 'Da la mala noticia con cortesía y ofrece el servicio de habitaciones.',
-            },
-          },
-          { npc: "Great, that'll do. What time is breakfast?", es: 'Genial, me vale. ¿A qué hora es el desayuno?' },
-          {
-            me: {
-              answer: 'Breakfast is served from seven until half past ten, on the ground floor.',
-              wrong: ['The breakfast is from seven to ten and half.', 'Breakfast serves from seven in the floor zero.'],
-              hint: 'Di el horario del desayuno y dónde se sirve.',
-            },
-          },
-          { npc: 'And I need to be at the airport on Sunday at ten in the morning.', es: 'Y tengo que estar en el aeropuerto el domingo a las diez de la mañana.' },
-          {
-            me: {
-              answer: 'We can book you an airport transfer. It takes about thirty minutes.',
-              wrong: ['We can reserve you a transfer, it lasts thirty minutes more or less.', 'You can take a transfer, is thirty minutes.'],
-              hint: 'Ofrece reservarle un traslado y di cuánto dura.',
-            },
-          },
-          { npc: "Perfect. Let's do that.", es: 'Perfecto. Hagámoslo.' },
-          {
-            me: {
-              answer: "Done. Here's your key card. Is there anything else I can help you with?",
-              wrong: ['Done. Take the card. Something more?', 'OK. Here is the key. You need more things?'],
-              hint: 'Entrégale la tarjeta y pregunta si necesita algo más.',
-            },
-          },
-        ],
-      },
     },
   ],
 };

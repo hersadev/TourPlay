@@ -1,5 +1,5 @@
 import { ProgressBar, TopBar, unitStyle } from '../components/ui';
-import { sectorNames } from '../data';
+import { packMeta, sectorNames } from '../data';
 import { streak } from '../engine/dates';
 import { dueIds, nextUp, orderedUnits, rank, unitComplete, unitProgress } from '../engine/progress';
 import { navigate } from '../state/router';
@@ -31,8 +31,11 @@ export function Home() {
 
       <section className="hero">
         <p className="hero-kicker">{r.title}</p>
-        <h1>Inglés para turismo en la Región de Murcia</h1>
-        <p className="muted">Museos, golf, cruceros, playa, hostelería y curiosidades: el inglés que usarás con tus clientes.</p>
+        <h1>Inglés profesional para turismo</h1>
+        <p className="muted">
+          Museos, golf, cruceros, playa, restauración, hotel y fiestas: el inglés que usarás con tus clientes. Lecciones locales:{' '}
+          {progress.packs.map((id) => packMeta(id)?.name).filter(Boolean).join(' y ')}.
+        </p>
       </section>
 
       {up && (
@@ -41,7 +44,10 @@ export function Home() {
             {up.unit.icon}
           </span>
           <span className="grow">
-            <span className="continue-kicker">{progress.lessons[up.unit.lessons[0].id] ? 'Continúa' : 'Empieza'} · {up.unit.title}</span>
+            <span className="continue-kicker">
+              {progress.lessons[up.unit.lessons[0].id] ? 'Continúa' : 'Empieza'} · {up.unit.title}
+              {up.lesson.pack ? ` · ${packMeta(up.lesson.pack)?.name}` : ''}
+            </span>
             <span className="continue-title">{up.lesson.title}</span>
             <span className="continue-goal">{up.lesson.goal}</span>
           </span>
@@ -64,7 +70,7 @@ export function Home() {
         </button>
       )}
 
-      <h2 className="section-title">Destinos</h2>
+      <h2 className="section-title">Sectores</h2>
       <div className="units">
         {list.map((u) => {
           const { done, total } = unitProgress(progress, u);
@@ -76,13 +82,11 @@ export function Home() {
               </span>
               <span className="unit-text">
                 <span className="unit-place">
-                  {u.place}
+                  {sectorNames[u.sector]}
                   {mine && <span className="tag">Tu sector</span>}
                 </span>
                 <span className="unit-title">{u.title}</span>
-                <span className="unit-meta">
-                  {unitComplete(progress, u) ? '✓ Sellado' : `${done}/${total} lecciones`} · {sectorNames[u.sector]}
-                </span>
+                <span className="unit-meta">{unitComplete(progress, u) ? '✓ Sellado' : `${done}/${total} lecciones`}</span>
                 <ProgressBar value={done / total} color={u.color} />
               </span>
             </button>

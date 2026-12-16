@@ -383,3 +383,19 @@ details { margin-top: 12px; font-size: 0.85rem; }
   .curio-list, .sector-grid { grid-template-columns: 1fr; }
   .passport { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ---------- Destinos (paquetes) ---------- */
+.pack-list { display: grid; gap: 8px; margin: 10px 0; }
+.pack-card {
+  display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px;
+  border: 2px solid var(--line); border-radius: 12px; background: var(--card);
+}
+.pack-card .grow { display: flex; flex-direction: column; gap: 2px; }
+.pack-card.on { border-color: var(--unit); background: color-mix(in srgb, var(--unit) 12%, var(--card)); }
+.pack-icon { font-size: 1.8rem; }
+.pack-check { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--line-strong); font-weight: 800; color: #fff; flex: none; }
+.pack-card.on .pack-check { background: var(--unit); border-color: var(--unit); }
+.station-group { display: flex; align-items: center; gap: 8px; margin: 18px 16px 8px; font-weight: 800; }
+.station-group .muted { font-weight: 400; }
+.unit-packs { font-size: 0.76rem; color: var(--muted); }
+.loading { min-height: 100dvh; display: grid; place-items: center; color: var(--muted); }

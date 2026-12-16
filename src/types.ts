@@ -68,21 +68,49 @@ export interface Lesson {
   /** Lo que se aprende, en una línea. */
   goal: string;
   kind: 'learn' | 'roleplay';
+  /** Paquete de destino al que pertenece (lo pone el registro al cargarlo); sin él, es del núcleo. */
+  pack?: string;
   phrases?: Phrase[];
   respond?: Respond[];
   roleplay?: RolePlay;
 }
 
-/** Un destino de la ruta: un lugar y un sector. */
+/**
+ * Un sector de la ruta. Sus lecciones son el núcleo: inglés que vale en cualquier destino, sin
+ * nombres de lugares. Los paquetes de destino le añaden lecciones locales.
+ */
 export interface Unit {
   id: string;
   sector: Sector;
-  place: string;
   title: string;
   icon: string;
   color: string;
   intro: string;
   lessons: Lesson[];
+}
+
+/** Lo que se sabe de un paquete sin descargarlo: para elegirlo en la bienvenida. */
+export interface PackMeta {
+  id: string;
+  name: string;
+  /** Zonas que cubre, para enseñarlo («Murcia, Cartagena, el Mar Menor…»). */
+  area: string;
+  icon: string;
+  color: string;
+}
+
+/**
+ * Paquete de destino: las lecciones locales de cada sector (la última, un juego de rol) y las
+ * curiosidades de la zona. Se carga aparte, solo si se elige.
+ */
+export interface Pack extends PackMeta {
+  lessons: Record<Sector, Lesson[]>;
+  curiosities: Curiosity[];
+  /**
+   * Nombres propios de la zona. verify comprueba que ninguno aparece en el núcleo, que debe
+   * valer para cualquier destino.
+   */
+  placeNames: string[];
 }
 
 /** Palabra del glosario técnico. */
@@ -161,14 +189,17 @@ export interface Settings {
 }
 
 export interface Progress {
-  v: 1;
+  v: 2;
   onboarded: boolean;
   profile: Sector[];
+  /** Paquetes de destino elegidos (al menos uno). */
+  packs: string[];
   xp: number;
   /** Días con actividad (AAAA-MM-DD), para la racha. */
   days: string[];
   lessons: Record<string, LessonResult>;
   srs: Record<string, SrsItem>;
+  /** Curiosidades leídas, por id (con el prefijo de su paquete: «murcia-asiatico»). */
   curiosities: Record<string, boolean>;
   settings: Settings;
 }

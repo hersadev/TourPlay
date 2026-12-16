@@ -1,7 +1,7 @@
 {
   "name": "TourPlay — Inglés para turismo",
   "short_name": "TourPlay",
-  "description": "Inglés profesional para turismo en la Región de Murcia: museos, golf, cruceros, playa, hostelería y hotel.",
+  "description": "Inglés profesional para turismo: museos, golf, cruceros, playa, restauración, hotel y fiestas, con lecciones locales de cada destino.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

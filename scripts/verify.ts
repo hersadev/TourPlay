@@ -2,14 +2,21 @@
  * Valida el contenido y simula sesiones y un recorrido completo.
  * Uso: npm run verify (sale con código 1 si algo falla).
  */
-import { allLessons, allPhrases, curiosities, findLesson, glossary, units } from '../src/data';
+import { allLessons, allPhrases, curiositiesOf, findLesson, findPhrase, glossary, loadedPack, loadPacks, packList, units, unitLessons } from '../src/data';
 import { checkTyped, matchesPhrase, normalize, words } from '../src/engine/answer';
 import { addDays, streak } from '../src/engine/dates';
-import { emptyProgress, isUnlocked, nextUp, rank, unitComplete } from '../src/engine/progress';
+import { MIGRATION_V2 } from '../src/engine/migrate';
+import { emptyProgress, isUnlocked, nextUp, parseBackup, rank, unitComplete } from '../src/engine/progress';
 import { seeded } from '../src/engine/random';
 import { buildLesson, buildReview, buildSituations, isScored, withGap } from '../src/engine/session';
 import { schedule } from '../src/engine/srs';
-import type { Exercise, Progress } from '../src/types';
+import type { Exercise, Lesson, Progress, Unit } from '../src/types';
+
+// Todos los paquetes, para comprobarlos a la vez.
+const packIds = packList.map((p) => p.id);
+await loadPacks(packIds);
+const lessons = allLessons(packIds);
+const curiosities = curiositiesOf(packIds);
 
 const errors: string[] = [];
 const fail = (msg: string) => errors.push(msg);
@@ -25,18 +32,72 @@ function unique(label: string, ids: string[]) {
 }
 unique('Destino', units.map((u) => u.id));
 unique('Sector', units.map((u) => u.sector));
-unique('Lección', allLessons().map((l) => l.id));
+unique('Lección', lessons.map((l) => l.id));
+unique('Paquete', packIds);
 unique('Frase', allPhrases().map((p) => p.id));
 unique('Curiosidad', curiosities.map((c) => c.id));
 
-// ---------- Destinos y lecciones ----------
+// ---------- Núcleo por sector ----------
 for (const u of units) {
   if (!/^#[0-9a-f]{6}$/i.test(u.color)) fail(`${u.id}: color no válido`);
-  if (u.lessons.length < 2) fail(`${u.id}: pocas lecciones`);
-  if (u.lessons[u.lessons.length - 1].kind !== 'roleplay') fail(`${u.id}: debería acabar en un juego de rol`);
+  if (u.id !== u.sector) fail(`${u.id}: el id del sector no coincide con su sector`);
+  if (u.lessons.length < 3) fail(`${u.id}: el núcleo tiene pocas lecciones`);
+  if (u.lessons.some((l) => l.kind !== 'learn' || l.pack)) fail(`${u.id}: el núcleo solo lleva lecciones de frases`);
   if (!glossary.some((g) => g.sector === u.sector)) fail(`${u.id}: sin glosario de su sector`);
+}
+
+// ---------- Paquetes de destino ----------
+for (const meta of packList) {
+  const pack = loadedPack(meta.id);
+  if (!pack) {
+    fail(`${meta.id}: el paquete no se ha podido cargar`);
+    continue;
+  }
+  if (pack.id !== meta.id || pack.name !== meta.name) fail(`${meta.id}: los datos del paquete no coinciden con su ficha`);
+  if (!/^#[0-9a-f]{6}$/i.test(pack.color)) fail(`${pack.id}: color no válido`);
+  if (pack.placeNames.length < 5) fail(`${pack.id}: lista de nombres propios demasiado corta`);
+  for (const u of units) {
+    const own = pack.lessons[u.sector] ?? [];
+    if (!own.length) {
+      fail(`${pack.id}: no cubre el sector ${u.id}`);
+      continue;
+    }
+    if (!own.some((l) => l.kind === 'learn')) fail(`${pack.id}/${u.id}: sin lección local de frases`);
+    if (own[own.length - 1].kind !== 'roleplay') fail(`${pack.id}/${u.id}: debería acabar en un juego de rol`);
+  }
+  for (const c of pack.curiosities) if (!c.id.startsWith(pack.id + '-')) fail(`${c.id}: la curiosidad no lleva el id de su paquete`);
+  if (!units.every((u) => pack.curiosities.some((c) => c.sector === u.sector))) {
+    const missing = units.filter((u) => !pack.curiosities.some((c) => c.sector === u.sector)).map((u) => u.id);
+    console.warn(`  aviso: ${pack.id} no tiene curiosidades de ${missing.join(', ')}`);
+  }
+}
+
+// ---------- El núcleo no nombra lugares ----------
+const placeNames = [...new Set(packIds.flatMap((id) => loadedPack(id)?.placeNames ?? []))];
+const placeRe = placeNames.map((name) => ({
+  name,
+  re: new RegExp(`(?<![\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u'),
+}));
+function noPlaces(where: string, ...texts: (string | undefined)[]) {
+  for (const t of texts) {
+    if (!t) continue;
+    for (const { name, re } of placeRe) if (re.test(t)) fail(`${where}: el núcleo nombra «${name}» («${t}»)`);
+  }
+}
+for (const u of units) {
+  noPlaces(u.id, u.title, u.intro);
   for (const l of u.lessons) {
-    if (!l.id.startsWith(u.id + '-')) fail(`${l.id}: el id no empieza por el del destino`);
+    noPlaces(l.id, l.title, l.goal);
+    for (const ph of l.phrases ?? []) noPlaces(ph.id, ph.en, ph.es, ph.note, ...(ph.accept ?? []));
+    for (const r of l.respond ?? []) noPlaces(`${l.id} (situación)`, r.context, r.npc, r.npcEs, r.answer, r.why, ...r.wrong);
+  }
+}
+
+// ---------- Lecciones ----------
+for (const u of units) {
+  for (const l of unitLessons(u, packIds)) {
+    const prefix = l.pack ? `${l.pack}-${u.sector}-` : `${u.id}-`;
+    if (!l.id.startsWith(prefix)) fail(`${l.id}: el id debería empezar por «${prefix}»`);
     if (l.kind === 'learn') {
       const phrases = l.phrases ?? [];
       if (phrases.length < 4) fail(`${l.id}: menos de 4 frases`);
@@ -163,7 +224,7 @@ function checkExercise(ex: Exercise, where: string) {
 
 let exerciseCount = 0;
 for (let seed = 1; seed <= 25; seed++) {
-  for (const l of allLessons()) {
+  for (const l of lessons) {
     const { unit } = findLesson(l.id)!;
     for (const speech of [true, false]) {
       const exs = buildLesson(l, unit, { speech, rnd: seeded(seed) });
@@ -184,44 +245,98 @@ for (let seed = 1; seed <= 25; seed++) {
       }
     }
   }
-  const all = units.flatMap((unit) => unit.lessons.flatMap((l) => (l.phrases ?? []).map((phrase) => ({ phrase, unit }))));
+  const all = allPhrases().map((phrase) => ({ phrase, unit: findPhrase(phrase.id)!.unit }));
   buildReview(all, { speech: true, rnd: seeded(seed) }).forEach((e, i) => checkExercise(e, `repaso#${i}`));
-  buildSituations(units.flatMap((u) => u.lessons.flatMap((l) => l.respond ?? [])), seeded(seed)).forEach((e, i) => checkExercise(e, `simulacro#${i}`));
+  buildSituations(lessons.flatMap((l) => l.respond ?? []), seeded(seed)).forEach((e, i) => checkExercise(e, `simulacro#${i}`));
 }
 
 // ---------- Recorrido completo ----------
-let p: Progress = { ...emptyProgress(), onboarded: true, profile: ['golf', 'cruise'] };
-let day = '2026-01-05';
-const first = nextUp(p);
-if (!first || !p.profile.includes(first.unit.sector)) fail('La primera lección debería ser de un sector del perfil');
-let steps = 0;
-while (true) {
-  const up = nextUp(p);
-  if (!up) break;
-  if (!isUnlocked(p, up.unit, up.lesson)) fail(`${up.lesson.id}: propuesta pero bloqueada`);
-  const srs = { ...p.srs };
-  for (const ph of up.lesson.phrases ?? []) srs[ph.id] = schedule(srs[ph.id], true, day);
-  p = { ...p, xp: p.xp + 80, srs, lessons: { ...p.lessons, [up.lesson.id]: { best: 100, perfect: true, at: day } }, days: [...p.days, day] };
-  day = addDays(day, 1);
-  if (++steps > 500) {
-    fail('El recorrido no termina');
-    break;
+/** Hace todas las lecciones que propone nextUp, una al día, y devuelve el progreso final. */
+function playthrough(packs: string[]): { p: Progress; steps: number; day: string } {
+  let p: Progress = { ...emptyProgress(), onboarded: true, profile: ['golf', 'cruise'], packs };
+  let day = '2026-01-05';
+  const first = nextUp(p);
+  if (!first || !p.profile.includes(first.unit.sector)) fail('La primera lección debería ser de un sector del perfil');
+  if (first?.lesson.pack) fail('La primera lección debería ser del núcleo');
+  let steps = 0;
+  while (true) {
+    const up = nextUp(p);
+    if (!up) break;
+    if (!isUnlocked(p, up.unit, up.lesson)) fail(`${up.lesson.id}: propuesta pero bloqueada`);
+    if (up.lesson.pack && !up.unit.lessons.every((l) => p.lessons[l.id])) fail(`${up.lesson.id}: local antes de terminar el núcleo`);
+    const srs = { ...p.srs };
+    for (const ph of up.lesson.phrases ?? []) srs[ph.id] = schedule(srs[ph.id], true, day);
+    p = { ...p, xp: p.xp + 80, srs, lessons: { ...p.lessons, [up.lesson.id]: { best: 100, perfect: true, at: day } }, days: [...p.days, day] };
+    day = addDays(day, 1);
+    if (++steps > 500) {
+      fail('El recorrido no termina');
+      break;
+    }
   }
+  const total = allLessons(packs).length;
+  if (steps !== total) fail(`El recorrido con [${packs}] ha hecho ${steps} lecciones de ${total}`);
+  if (!units.every((u) => unitComplete(p, u))) fail(`Con [${packs}] quedan sectores sin sellar`);
+  return { p, steps, day };
 }
-if (steps !== allLessons().length) fail(`El recorrido ha hecho ${steps} lecciones de ${allLessons().length}`);
-if (!units.every((u) => unitComplete(p, u))) fail('Al terminar quedan destinos sin sellar');
+const { p, steps, day } = playthrough(['murcia']);
+playthrough([]);
 if (streak(p.days, addDays(day, -1)) !== steps) fail('La racha no cuenta los días seguidos');
 if (rank(p.xp).title === 'Visitante') fail('El rango no sube');
+
+// Una lección local está cerrada hasta acabar el núcleo de su sector.
+{
+  const golf = units.find((u) => u.sector === 'golf')!;
+  const local = unitLessons(golf, ['murcia']).find((l: Lesson) => l.pack)!;
+  const fresh: Progress = { ...emptyProgress(), packs: ['murcia'] };
+  if (isUnlocked(fresh, golf, local)) fail(`${local.id}: abierta sin hacer el núcleo`);
+  const coreDone = { ...fresh, lessons: Object.fromEntries(golf.lessons.map((l) => [l.id, { best: 100, perfect: true, at: day }])) };
+  if (!isUnlocked(coreDone, golf, local)) fail(`${local.id}: cerrada con el núcleo hecho`);
+}
+
+// ---------- Migración del progreso v1 → v2 ----------
+for (const [from, to] of Object.entries(MIGRATION_V2.phrases)) {
+  if (!findPhrase(to)) fail(`migración: la frase ${from} → ${to} no existe`);
+}
+for (const [from, to] of Object.entries(MIGRATION_V2.lessons)) if (!findLesson(to)) fail(`migración: la lección ${from} → ${to} no existe`);
+{
+  const item = { box: 3, due: '2026-02-01' };
+  const result = { best: 90, perfect: false, at: '2026-01-10' };
+  const v1 = {
+    v: 1,
+    onboarded: true,
+    profile: ['golf'],
+    xp: 1234,
+    days: ['2026-01-10'],
+    srs: { ...Object.fromEntries(Object.keys(MIGRATION_V2.phrases).map((id) => [id, item])), 'golf-1-1': item },
+    lessons: { ...Object.fromEntries(Object.keys(MIGRATION_V2.lessons).map((id) => [id, result])), 'golf-1': result },
+    curiosities: { asiatico: true },
+    settings: emptyProgress().settings,
+  };
+  const m = parseBackup(JSON.parse(JSON.stringify(v1)));
+  if (!m) fail('migración: un progreso v1 no se acepta');
+  else {
+    if (m.v !== 2 || m.packs.join() !== 'murcia') fail('migración: no queda en v2 con el paquete de Murcia');
+    if (m.xp !== 1234 || !m.onboarded || m.profile.join() !== 'golf') fail('migración: se pierden datos del perfil');
+    if (Object.keys(m.srs).length !== Object.keys(v1.srs).length) fail('migración: se pierden frases del repaso');
+    for (const id of Object.keys(m.srs)) if (!findPhrase(id)) fail(`migración: repaso con una frase que no existe (${id})`);
+    for (const id of Object.keys(m.lessons)) if (!findLesson(id)) fail(`migración: lección que no existe (${id})`);
+    for (const id of Object.keys(m.curiosities)) if (!curiosities.some((c) => c.id === id)) fail(`migración: curiosidad que no existe (${id})`);
+    if (parseBackup(JSON.parse(JSON.stringify(m)))?.xp !== 1234) fail('migración: el progreso v2 no se vuelve a leer');
+  }
+  if (parseBackup({ v: 9, xp: 1, lessons: {}, srs: {} })) fail('migración: una versión desconocida no debería aceptarse');
+}
 const s1 = schedule(undefined, true, day);
 if (s1.box !== 1 || s1.due !== addDays(day, 1)) fail('srs: el primer acierto debería volver mañana');
 if (schedule(s1, false, day).due !== day) fail('srs: un fallo debería volver hoy');
 
 // ---------- Resumen ----------
-const learn = allLessons().filter((l) => l.kind === 'learn').length;
-const situations = units.reduce((k, u) => k + u.lessons.reduce((m, l) => m + (l.respond?.length ?? 0), 0), 0);
+const learn = lessons.filter((l) => l.kind === 'learn').length;
+const core = units.reduce((k, u: Unit) => k + u.lessons.length, 0);
+const situations = lessons.reduce((m, l) => m + (l.respond?.length ?? 0), 0);
 console.log(
-  `${units.length} destinos · ${allLessons().length} lecciones (${learn} de frases, ${allLessons().length - learn} juegos de rol) · ` +
-    `${allPhrases().length} frases · ${situations} situaciones · ${termCount} términos · ${curiosities.length} curiosidades`,
+  `${units.length} sectores · ${packIds.length} paquete(s) · ${lessons.length} lecciones (${core} del núcleo, ${lessons.length - core} locales; ` +
+    `${learn} de frases, ${lessons.length - learn} juegos de rol) · ${allPhrases().length} frases · ${situations} situaciones · ` +
+    `${termCount} términos · ${curiosities.length} curiosidades`,
 );
 console.log(`${exerciseCount} ejercicios generados y comprobados.`);
 if (errors.length) {

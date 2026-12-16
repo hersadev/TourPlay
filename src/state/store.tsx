@@ -23,7 +23,7 @@ interface Store {
   progress: Progress;
   finishSession(r: SessionReport): void;
   readCuriosity(id: string, firstTry: boolean): number;
-  setProfile(profile: Sector[]): void;
+  setProfile(profile: Sector[], packs: string[]): void;
   setSettings(s: Partial<Settings>): void;
   replace(p: Progress): void;
   reset(): void;
@@ -78,10 +78,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       progress,
       finishSession,
       readCuriosity,
-      setProfile: (profile) => setProgress((p) => ({ ...p, profile, onboarded: true })),
+      setProfile: (profile, packs) => setProgress((p) => ({ ...p, profile, packs, onboarded: true })),
       setSettings: (s) => setProgress((p) => ({ ...p, settings: { ...p.settings, ...s } })),
       replace: (next) => setProgress(next),
-      reset: () => setProgress({ ...emptyProgress(), settings: ref.current.settings }),
+      reset: () => setProgress({ ...emptyProgress(), packs: ref.current.packs, settings: ref.current.settings }),
     }),
     [progress, finishSession, readCuriosity],
   );

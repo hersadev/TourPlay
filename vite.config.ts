@@ -12,7 +12,12 @@ function serviceWorker(): Plugin {
     name: 'tourplay-sw',
     apply: 'build',
     generateBundle(_options, bundle) {
-      const files = Object.keys(bundle).filter((f) => !f.endsWith('.map'));
+      // Los paquetes de destino no se precachean: se guardan en caché al descargarse, solo los elegidos.
+      const isPack = (f: string) => {
+        const c = bundle[f];
+        return c.type === 'chunk' && !!c.facadeModuleId && /\/data\/packs\/[^/]+\/index\.ts$/.test(c.facadeModuleId);
+      };
+      const files = Object.keys(bundle).filter((f) => !f.endsWith('.map') && !isPack(f));
       const statics = [
         './',
         'index.html',
