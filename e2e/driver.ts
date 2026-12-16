@@ -3,12 +3,15 @@
  * tocando la pantalla como lo haría alguien. Las respuestas salen de los datos de la lección.
  */
 import { test as base, expect, type Page } from '@playwright/test';
-import { findLesson, glossary } from '../src/data';
+import { findLesson, glossary, loadPacks, packList } from '../src/data';
 import { words } from '../src/engine/answer';
 import { emptyProgress } from '../src/engine/progress';
 import type { Lesson, Progress } from '../src/types';
 
 const STORAGE_KEY = 'tourplay:v1';
+
+// Los paquetes de destino, para poder resolver también sus lecciones.
+await loadPacks(packList.map((p) => p.id));
 
 /** Como `test`, pero falla si la página tiene errores, aunque la pantalla parezca bien. */
 export const test = base.extend<{ pageErrors: string[] }>({
@@ -27,12 +30,12 @@ export const test = base.extend<{ pageErrors: string[] }>({
 });
 
 /** Progreso de alguien que ya pasó la bienvenida, con estas lecciones hechas. */
-export async function onboarded(page: Page, done: string[] = [], settings: Partial<Progress['settings']> = {}) {
+export async function onboarded(page: Page, done: string[] = [], settings: Partial<Progress['settings']> = {}, packs: string[] = ['murcia']) {
   const base = emptyProgress();
   const p: Progress = {
     ...base,
     onboarded: true,
-    packs: ['murcia'],
+    packs,
     level: 'b1',
     lessons: Object.fromEntries(done.map((id) => [id, { best: 100, perfect: true, at: '2026-12-01' }])),
     // Los turnos del juego de rol se tocan: el reconocimiento de voz no se prueba aquí.

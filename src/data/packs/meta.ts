@@ -16,10 +16,19 @@ export const murciaMeta: PackMeta = {
   color: '#b0472a',
 };
 
-export const packList: PackMeta[] = [murciaMeta];
+export const alicanteMeta: PackMeta = {
+  id: 'alicante',
+  name: 'Alicante y la Costa Blanca',
+  area: 'Alicante, Elche, Benidorm, Calpe, Dénia, Jávea, Tabarca…',
+  icon: '🌴',
+  color: '#1d6a8f',
+};
+
+export const packList: PackMeta[] = [murciaMeta, alicanteMeta];
 
 export const LOADERS: Record<string, () => Promise<{ default: Pack }>> = {
   murcia: () => import('./murcia'),
+  alicante: () => import('./alicante'),
 };
 
 export const DEFAULT_PACKS = ['murcia'];

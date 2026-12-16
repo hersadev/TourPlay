@@ -20,22 +20,22 @@ El contenido tiene dos capas:
 La ruta es un pasaporte: dentro de cada sector se hace primero el núcleo y después las lecciones
 locales; al terminarlo todo se gana su sello.
 
-| Sector | Núcleo | Región de Murcia (primer paquete) |
-|---|---|---|
-| 🗺️ Oficina de turismo | Mostrador, indicaciones, recomendaciones | Murcia a pie · un día en Murcia |
-| 🏛️ Patrimonio y visitas guiadas | Fechas, idioma del guía, edificios y estilos | Cartagena, de Qart Hadasht a la base naval · Teatro Romano |
-| 🚢 Cruceros y puerto | *All aboard*, excursiones en tierra, pasajeros perdidos | Escala en Cartagena · seis horas en tierra |
-| 🖼️ Museos | Taquilla, presentar una colección, familias y accesibilidad | Museos de Murcia y Cartagena · taquilla del ARQUA |
-| ⛳ Golf | *Tee times*, *green fees*, etiqueta, temporada | Golf en la Región · reserva en el resort |
-| 🏖️ Sol, playa y naturaleza | Playas y calas, banderas y socorristas, parques y buceo | Mar Menor y costa · recepción en La Manga |
-| 🍷 Gastronomía y restauración | Tomar nota, explicar un plato, vinos y productos | Platos murcianos, vinos con DO · una mesa en Murcia |
-| 🛎️ Recepción de hotel | Check-in, quejas, traslados, fianzas | Alojarse en la Región · llegada tarde |
-| 🎉 Fiestas y tradiciones | Peregrinaciones, desfiles, Semana Santa, fórmulas de guía | Caravaca, Lorca, Cieza, Bando de la Huerta · guía en el Bando |
-| 🥾 Senderismo y turismo activo | Rutas, kayak y bici, seguridad en la naturaleza | Sierra Espuña, Almadenes, la Vía Verde · una ruta por Espuña |
-| 🍇 Enoturismo y turismo rural | Visita a una bodega, casas rurales, productos de la tierra | DO Jumilla, Yecla y Bullas, Valle de Ricote · visita a una bodega |
-| 🚆 Transporte | Aeropuerto, coches de alquiler y taxis, trenes y autobuses | AVE, tranvía, tren a Los Nietos · un coche en Corvera |
-| ⛑️ Emergencias y salud | Farmacia, médico y urgencias, robos y documentos | Calor, hospitales y farmacias · una cartera robada |
-| 🎤 Congresos y eventos (MICE) | Acreditación, salas y técnica, catering e incentivos | Víctor Villegas y El Batel · visita de inspección |
+| Sector | Núcleo | Región de Murcia | Alicante y la Costa Blanca |
+|---|---|---|---|
+| 🗺️ Oficina de turismo | Mostrador, indicaciones, recomendaciones | Murcia a pie · un día en Murcia | Alicante a pie · mostrador junto a la Explanada |
+| 🏛️ Patrimonio y visitas guiadas | Fechas, idioma del guía, edificios y estilos | Cartagena, de Qart Hadasht a la base naval · Teatro Romano | Del castillo al Palmeral, la Dama de Elche · guía en Santa Bárbara |
+| 🚢 Cruceros y puerto | *All aboard*, excursiones en tierra, pasajeros perdidos | Escala en Cartagena · seis horas en tierra | Escala en Alicante · seis horas en tierra |
+| 🖼️ Museos | Taquilla, presentar una colección, familias y accesibilidad | Museos de Murcia y Cartagena · taquilla del ARQUA | MARQ, MACA, Museo de las Hogueras · taquilla del MARQ |
+| ⛳ Golf | *Tee times*, *green fees*, etiqueta, temporada | Golf en la Región · reserva en el resort | Golf en la Costa Blanca · un grupo sueco en el club |
+| 🏖️ Sol, playa y naturaleza | Playas y calas, banderas y socorristas, parques y buceo | Mar Menor y costa · recepción en La Manga | San Juan, Benidorm, Tabarca, calas y dunas · una familia en Benidorm |
+| 🍷 Gastronomía y restauración | Tomar nota, explicar un plato, vinos y productos | Platos murcianos, vinos con DO · una mesa en Murcia | Arroces, turrón y salazones · un arroz frente al mar |
+| 🛎️ Recepción de hotel | Check-in, quejas, traslados, fianzas | Alojarse en la Región · llegada tarde | Benidorm todo el año, estancias largas · un invierno en Benidorm |
+| 🎉 Fiestas y tradiciones | Peregrinaciones, desfiles, Semana Santa, fórmulas de guía | Caravaca, Lorca, Cieza, Bando de la Huerta · guía en el Bando | Hogueras, Misteri d'Elx, Moros y Cristianos de Alcoy · la noche de la Cremà |
+| 🥾 Senderismo y turismo activo | Rutas, kayak y bici, seguridad en la naturaleza | Sierra Espuña, Almadenes, la Vía Verde · una ruta por Espuña | Peñón de Ifach, Fonts de l'Algar, Cova Tallada · subir al Peñón |
+| 🍇 Enoturismo y turismo rural | Visita a una bodega, casas rurales, productos de la tierra | DO Jumilla, Yecla y Bullas, Valle de Ricote · visita a una bodega | Monastrell y Fondillón, cerezos, Jijona · una bodega en el Vinalopó |
+| 🚆 Transporte | Aeropuerto, coches de alquiler y taxis, trenes y autobuses | AVE, tranvía, tren a Los Nietos · un coche en Corvera | Aeropuerto, TRAM y trenet, AVE · información en el aeropuerto |
+| ⛑️ Emergencias y salud | Farmacia, médico y urgencias, robos y documentos | Calor, hospitales y farmacias · una cartera robada | Sol, medusas, farmacias de guardia · una medusa en el Postiguet |
+| 🎤 Congresos y eventos (MICE) | Acreditación, salas y técnica, catering e incentivos | Víctor Villegas y El Batel · visita de inspección | EUIPO, ADDA, IFA · visita de inspección |
 
 Y habilidades para cualquier sector, solo con núcleo (no las cubren los paquetes):
 
@@ -49,9 +49,11 @@ Y habilidades para cualquier sector, solo con núcleo (no las cubren los paquete
 | 🎙️ Guía oficial (C1) | Itinerario para guías: contar con matices (*legend has it*, inversión), llevar al grupo y preguntas delicadas |
 
 El núcleo tiene 64 lecciones (60 de frases y 4 juegos de rol), 360 frases y 120 situaciones; el
-paquete de Murcia, 31 lecciones (17 de frases y 14 juegos de rol), 93 frases, 35 situaciones, 20
-curiosidades y 15 nombres con su pronunciación. El glosario tiene 302 términos, falsos amigos
-incluidos.
+paquete de Murcia, 31 lecciones (17 de frases y 14 juegos de rol), 93 frases, 35 situaciones, 24
+curiosidades (una o más por sector) y 15 nombres con su pronunciación; el de Alicante y la Costa
+Blanca, 28 lecciones (14 de frases y 14 juegos de rol), 84 frases, 28 situaciones, 15
+curiosidades y 12 nombres, con sus formas en valenciano (*Xàbia*, *Calp*, *Elx*). El glosario
+tiene 302 términos, falsos amigos incluidos.
 
 ```bash
 npm install
