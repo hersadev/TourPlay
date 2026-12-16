@@ -65,6 +65,7 @@ npm run dev      # http://localhost:5176 (también desde el móvil en la misma r
 | `npm run preview` | Sirve el build para probarlo |
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run verify` | **Valida el contenido y simula sesiones y un recorrido completo** |
+| `npm run e2e` | Pruebas de la interfaz con Playwright contra el build (lo hace antes; la primera vez, `npx playwright install chromium`) |
 | `npm run review-sheet` | Exporta todo el inglés a `review/tourplay-revision.csv` para la revisión nativa (`-- --pending`: solo lo no revisado) |
 | `npm run icons` | Regenera los iconos PNG |
 
@@ -80,11 +81,15 @@ npm run dev      # http://localhost:5176 (también desde el móvil en la misma r
   identifica de oído. Las frases con versión informal (`src/data/register.ts`) se practican
   **pasándolas a formal**: se ve cómo lo diría alguien sin tacto y se construye la profesional.
   Entre medias, situaciones de cliente, parejas con el glosario y, en Teléfono y Primeros pasos,
-  **dictado de números**.
+  **dictado de números**. Lo fallado vuelve al final una vez; la nota cuenta el primer intento.
+  En las parejas se perdona un fallo, y con más vuelven solo las que se cruzaron. Los ejercicios
+  de escuchar solo salen con una voz inglesa en el dispositivo y el audio puesto; si no, la frase
+  se elige leyendo el español.
 - **Juego de rol:** una conversación en forma de chat con un cliente que habla con su acento.
   En tu turno ves las respuestas posibles y **dices en voz alta** la que eliges (reconocimiento
   de voz, con conexión; si no te entiende, se repite sin contar fallo, y siempre se puede tocar).
-  Al final se **ordena un trozo del diálogo**.
+  Un turno fallado se repite enseguida, para no romper la conversación. Al final se **ordena un
+  trozo del diálogo**.
 - **Repaso:** repetición espaciada (1, 3, 7, 14 y 30 días); lo fallado vuelve el mismo día.
   También hay práctica libre, un *simulacro de mostrador* con situaciones de lecciones hechas y
   un **dictado** de horas, precios, años, teléfonos, fechas y números que se confunden de oído
@@ -107,6 +112,11 @@ npm run dev      # http://localhost:5176 (también desde el móvil en la misma r
   importar desde el Perfil. Un progreso guardado con la versión 1 se migra al abrirlo: las frases
   y los juegos de rol que pasaron al paquete de Murcia conservan su repaso
   (`src/engine/migrate.ts`).
+- **Versiones nuevas:** el service worker de una versión nueva se instala y espera. Entre
+  pantallas (nunca a mitad de una lección) sale el aviso «Hay una versión nueva» y, al pulsar
+  *Actualizar*, se activa y recarga. La página y el service worker llevan el mismo identificador
+  de build (`__BUILD__`): si la página ya es la nueva y solo el service worker iba atrasado, se
+  pone al día sin avisar. Una app instalada lo comprueba también al volver a primer plano.
 
 ## Estructura
 
@@ -126,6 +136,7 @@ src/
   screens/             pantallas (ruta, sector, sesión, repaso, glosario, curiosidades, perfil)
   components/          ejercicios y piezas de interfaz
 scripts/verify.ts      comprobaciones de contenido y simulación
+e2e/                   pruebas de la interfaz (Playwright); el despliegue no publica si fallan
 scripts/review-sheet.ts exporta el inglés para la revisión nativa
 ```
 
