@@ -1,19 +1,44 @@
 import { useState, type CSSProperties } from 'react';
 import { packList, sectorNames, sectorUnits } from '../data';
+import { levelNames, LEVELS } from '../engine/progress';
 import { useStore } from '../state/store';
-import type { Sector } from '../types';
+import type { Level, Sector } from '../types';
+import { PlacementSummary, PlacementTest, type PlacementResult } from './Placement';
 
-/** Bienvenida: para qué sirve la app, en qué sector trabajas y en qué destino. */
+const LEVEL_CARDS: Record<Level, string> = {
+  a2: 'Empiezo: me cuesta mantener una conversación.',
+  b1: 'Me defiendo con los clientes, pero quiero sonar profesional.',
+  c1: 'Soy guía o trabajo a diario en inglés y quiero pulirlo.',
+};
+
+/** Bienvenida: para qué sirve la app, en qué destino y sector trabajas, y qué nivel tienes. */
 export function Onboarding({ editing = false, onDone }: { editing?: boolean; onDone?: () => void }) {
   const { progress, setProfile } = useStore();
   const [picked, setPicked] = useState<Sector[]>(progress.profile);
   const [packs, setPacks] = useState<string[]>(progress.packs.filter((id) => packList.some((p) => p.id === id)));
+  const [level, setLevel] = useState<Level | null>(progress.level);
+  const [testing, setTesting] = useState(false);
+  const [result, setResult] = useState<PlacementResult | null>(null);
   const toggle = (s: Sector) => setPicked((p) => (p.includes(s) ? p.filter((x) => x !== s) : [...p, s]));
   const togglePack = (id: string) => setPacks((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   const finish = () => {
-    setProfile(picked, packs);
+    if (!level) return;
+    setProfile(picked, packs, level, result ?? undefined);
     onDone?.();
   };
+
+  if (testing)
+    return (
+      <PlacementTest
+        onCancel={() => setTesting(false)}
+        onDone={(r) => {
+          setResult(r);
+          setLevel(r.level);
+          setTesting(false);
+          setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 0);
+        }}
+      />
+    );
 
   return (
     <div className="onboarding">
@@ -35,7 +60,7 @@ export function Onboarding({ editing = false, onDone }: { editing?: boolean; onD
               <strong>Tu destino</strong>: lecciones locales, juegos de rol y curiosidades del lugar donde trabajas.
             </li>
             <li>
-              Nivel <strong>B1–B2</strong>. Sin registro: el progreso se guarda en tu dispositivo.
+              Del <strong>A2</strong> al <strong>C1</strong>: una prueba de nivel te dice por dónde empezar. Sin registro: el progreso se guarda en tu dispositivo.
             </li>
           </ul>
         </section>
@@ -89,9 +114,33 @@ export function Onboarding({ editing = false, onDone }: { editing?: boolean; onD
           ))}
         </div>
       </section>
+      <section className="onb-sectors">
+        <h2>{editing ? 'Tu nivel' : '¿Qué nivel de inglés tienes?'}</h2>
+        <p className="muted small">Decide por dónde empiezas. Todo el curso queda abierto igualmente.</p>
+        {result && <PlacementSummary result={result} />}
+        <div className="pack-list">
+          {LEVELS.map((l) => (
+            <button key={l} type="button" className={level === l ? 'pack-card on' : 'pack-card'} aria-pressed={level === l} onClick={() => setLevel(l)}>
+              <span className="level-badge" aria-hidden="true">
+                {levelNames[l]}
+              </span>
+              <span className="grow">
+                <strong>{levelNames[l]}</strong>
+                <span className="muted small">{LEVEL_CARDS[l]}</span>
+              </span>
+              <span className="pack-check" aria-hidden="true">
+                {level === l ? '✓' : ''}
+              </span>
+            </button>
+          ))}
+        </div>
+        <button type="button" className="btn btn-secondary btn-block" onClick={() => setTesting(true)}>
+          {result ? 'Repetir la prueba' : 'No lo sé: hacer la prueba (3 minutos)'}
+        </button>
+      </section>
       <footer className="ex-foot">
-        <button type="button" className="btn btn-ink btn-block" disabled={!packs.length} onClick={finish}>
-          {!packs.length ? 'Elige al menos un destino' : editing ? 'Guardar' : 'Empezar'}
+        <button type="button" className="btn btn-ink btn-block" disabled={!packs.length || !level} onClick={finish}>
+          {!packs.length ? 'Elige al menos un destino' : !level ? 'Elige tu nivel o haz la prueba' : editing ? 'Guardar' : 'Empezar'}
         </button>
       </footer>
     </div>

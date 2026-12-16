@@ -19,7 +19,25 @@ export type Sector =
   | 'mice'
   | 'phone'
   | 'writing'
-  | 'sales';
+  | 'sales'
+  | 'world'
+  | 'basics'
+  | 'guide';
+
+/**
+ * Nivel del itinerario: «a2» para quien empieza, «b1» para el grueso del curso (B1–B2) y «c1»
+ * para guías oficiales.
+ */
+export type Level = 'a2' | 'b1' | 'c1';
+
+/** Inglés de referencia: la voz que se oye y la ortografía que se da por buena sin avisar. */
+export type Variety = 'gb' | 'us';
+
+/**
+ * Cómo habla un personaje. Los nativos usan una voz de su país si el dispositivo la tiene; los
+ * no nativos, una voz de su idioma leyendo en inglés (así suena con su acento), o la británica.
+ */
+export type Accent = 'gb' | 'ie' | 'us' | 'ca' | 'de' | 'nl' | 'sv' | 'fr';
 
 /** Registro de una frase: lo formal es lo habitual al atender a un cliente. */
 export type Register = 'formal' | 'neutral' | 'informal';
@@ -38,6 +56,11 @@ export interface Phrase {
   note?: string;
   /** Otras formas que también valen al construirla o escribirla. */
   accept?: string[];
+  /**
+   * Lo mismo dicho de manera informal o brusca, como no se le habla a un cliente: el punto de
+   * partida del ejercicio de pasar a formal. Lo pone el registro (data/register.ts).
+   */
+  informal?: string;
 }
 
 /** Situación: un turista te dice algo y eliges la respuesta profesional. */
@@ -58,6 +81,8 @@ export interface Partner {
   from: string;
   avatar: string;
   voice: 'f' | 'm';
+  /** Sin él, británico. */
+  accent?: Accent;
 }
 
 export type Turn =
@@ -95,10 +120,13 @@ export interface Unit {
   color: string;
   intro: string;
   /**
-   * Habilidad transversal (teléfono, escrito, quejas y ventas): vale igual en todas partes, así
-   * que los paquetes de destino no le añaden lecciones locales.
+   * Habilidad transversal (teléfono, escrito, quejas y ventas…): vale igual en todas partes, así
+   * que los paquetes de destino no le añaden lecciones locales. Es la única que puede llevar
+   * juegos de rol en el núcleo.
    */
   skill?: boolean;
+  /** Itinerario de nivel (A2 o C1): sale primero a quien tiene ese nivel. Siempre es una habilidad. */
+  level?: Level;
   lessons: Lesson[];
 }
 
@@ -125,6 +153,28 @@ export interface Pack extends PackMeta {
    * valer para cualquier destino.
    */
   placeNames: string[];
+  /** Cómo decir los nombres de la zona para que un cliente extranjero los entienda. */
+  names: NameTip[];
+}
+
+/** Pronunciación de un nombre propio del destino. */
+export interface NameTip {
+  name: string;
+  /** Cómo lo suele decir un británico, escrito a la española («car-ta-JEI-na»). */
+  heard: string;
+  /** Qué hacer para que te entienda, en español. */
+  tip: string;
+}
+
+/** Palabra inglesa difícil de pronunciar para un hispanohablante. */
+export interface HardWord {
+  en: string;
+  es: string;
+  /** Cómo suena, escrito a la española, con la sílaba fuerte en mayúsculas («ki»). */
+  say: string;
+  tip: string;
+  /** Lo que puede escribir el reconocimiento de voz si se dice bien (quay → key). */
+  heardAs?: string[];
 }
 
 /** Palabra del glosario técnico. */
@@ -154,6 +204,48 @@ export interface Curiosity {
   es: string;
   words: { en: string; es: string }[];
   question: { q: string; answer: string; wrong: string[] };
+  /** Cada dato del texto con su fuente. verify exige que cada cifra del texto salga en alguno. */
+  facts: Fact[];
+}
+
+/** Un dato de una curiosidad y de dónde sale. */
+export interface Fact {
+  /** El dato, en español, con sus cifras tal cual aparecen en el texto. */
+  claim: string;
+  /**
+   * La fuente. Sin ella, el dato queda pendiente de comprobar (conocimiento del sector, cifras
+   * aproximadas) y verify lo cuenta como aviso.
+   */
+  source?: { title: string; url: string };
+}
+
+// ---------- Dictado de números ----------
+
+export type NumberKind = 'time' | 'price' | 'number' | 'year' | 'phone' | 'date';
+
+/** Un número dicho dentro de una frase, que se escribe en cifras. */
+export interface NumberItem {
+  kind: NumberKind;
+  /** La frase completa, en inglés, tal como se oye. */
+  say: string;
+  /** La respuesta en cifras, como se enseña al corregir («17:30», «24,50 €»). */
+  shown: string;
+  /** Formas normalizadas que valen (ver engine/numbers.ts: parseAnswer). */
+  accept: string[];
+  /** Qué hay que escribir, en español («la hora», «el precio»). */
+  ask: string;
+}
+
+// ---------- Prueba de nivel ----------
+
+export interface PlacementQuestion {
+  level: 'a2' | 'b1' | 'b2' | 'c1';
+  /** Situación en español (opcional). */
+  context?: string;
+  /** La frase con un hueco (___) o la pregunta, en inglés. */
+  q: string;
+  answer: string;
+  wrong: string[];
 }
 
 // ---------- Ejercicios de una sesión ----------
@@ -166,10 +258,20 @@ export type Exercise =
   | { type: 'build'; phrase: Phrase; tiles: string[] }
   | { type: 'gap'; phrase: Phrase; options: string[] }
   | { type: 'type-gap'; phrase: Phrase }
+  | { type: 'type-full'; phrase: Phrase }
+  | { type: 'formalize'; phrase: Phrase; informal: string; tiles: string[] }
+  | { type: 'dictation'; item: NumberItem }
+  | { type: 'order'; lines: DialogueLine[]; shuffled: number[]; partner: Partner }
   | { type: 'respond'; item: Respond; options: string[] }
   | { type: 'match'; pairs: { en: string; es: string }[] }
   | { type: 'turn-npc'; text: string; es: string; partner: Partner }
   | { type: 'turn-me'; answer: string; options: string[]; hint: string; partner: Partner; prompt: string };
+
+/** Una línea de un diálogo para ordenar: la dice el cliente o tú. */
+export interface DialogueLine {
+  who: 'npc' | 'me';
+  text: string;
+}
 
 /** Lo que devuelve un ejercicio al contestarse. */
 export interface Outcome {
@@ -200,6 +302,10 @@ export interface Settings {
   sound: boolean;
   rate: number;
   theme: Theme;
+  /** Inglés de referencia (voz y ortografía). */
+  variety: Variety;
+  /** En los juegos de rol, decir la respuesta en voz alta en vez de tocarla (si hay micrófono). */
+  speakTurns: boolean;
 }
 
 export interface Progress {
@@ -208,6 +314,10 @@ export interface Progress {
   profile: Sector[];
   /** Paquetes de destino elegidos (al menos uno). */
   packs: string[];
+  /** Nivel elegido o sacado en la prueba; null si aún no se ha dicho. */
+  level: Level | null;
+  /** Resultado de la última prueba de nivel. */
+  placement?: { level: Level; right: number; total: number; at: string };
   xp: number;
   /** Días con actividad (AAAA-MM-DD), para la racha. */
   days: string[];

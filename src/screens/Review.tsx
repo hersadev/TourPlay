@@ -3,7 +3,7 @@ import { TopBar } from '../components/ui';
 import { findPhrase, respondsOf, units } from '../data';
 import { dueIds, isDone, learnedIds, lessonsOf, masteredCount } from '../engine/progress';
 import { sample } from '../engine/random';
-import { buildReview, buildSituations } from '../engine/session';
+import { buildDictation, buildReview, buildSituations } from '../engine/session';
 import { speechSupported } from '../services/speech';
 import { goBack, navigate } from '../state/router';
 import { useStore } from '../state/store';
@@ -12,6 +12,7 @@ import { Session } from './Session';
 
 const REVIEW_SIZE = 12;
 const SITUATIONS_SIZE = 8;
+const DICTATION_SIZE = 10;
 
 /** Las situaciones de las lecciones ya hechas (núcleo y destinos elegidos). */
 function doneSituations(p: Progress): Respond[] {
@@ -77,6 +78,16 @@ export function Review() {
         </span>
       </button>
 
+      <button type="button" className="review-card" onClick={() => navigate('/repaso/dictado')}>
+        <span className="review-icon" aria-hidden="true">
+          🔢
+        </span>
+        <span className="grow">
+          <strong>Dictado de números</strong>
+          <span className="muted small">{DICTATION_SIZE} frases con horas, precios, fechas y teléfonos: escúchalas y escríbelas en cifras</span>
+        </span>
+      </button>
+
       <p className="muted small pad-x">
         Las frases vuelven cada vez más espaciadas si las aciertas (1, 3, 7, 14 y 30 días) y regresan enseguida si las fallas.
       </p>
@@ -84,11 +95,12 @@ export function Review() {
   );
 }
 
-export function ReviewSession({ kind }: { kind: 'frases' | 'libre' | 'situaciones' }) {
+export function ReviewSession({ kind }: { kind: 'frases' | 'libre' | 'situaciones' | 'dictado' }) {
   const { progress } = useStore();
   const voice = speechSupported();
   const exercises = useMemo(() => {
     if (kind === 'situaciones') return buildSituations(sample(doneSituations(progress), SITUATIONS_SIZE));
+    if (kind === 'dictado') return buildDictation(DICTATION_SIZE);
     const ids = kind === 'frases' ? dueIds(progress) : learnedIds(progress);
     const picked = sample(ids, REVIEW_SIZE)
       .map((id) => findPhrase(id))
@@ -108,12 +120,12 @@ export function ReviewSession({ kind }: { kind: 'frases' | 'libre' | 'situacione
     );
   }
 
-  const title = kind === 'situaciones' ? 'Simulacro de mostrador' : kind === 'frases' ? 'Repaso de hoy' : 'Práctica libre';
+  const title = { situaciones: 'Simulacro de mostrador', frases: 'Repaso de hoy', libre: 'Práctica libre', dictado: 'Dictado de números' }[kind];
   return (
     <Session
       title={title}
       exercises={exercises}
-      mode={kind === 'situaciones' ? 'situations' : 'review'}
+      mode={kind === 'situaciones' ? 'situations' : kind === 'dictado' ? 'dictation' : 'review'}
       color="#0d5876"
       onExit={() => goBack('/repaso')}
     />

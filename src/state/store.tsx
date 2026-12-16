@@ -6,7 +6,7 @@ import { schedule } from '../engine/srs';
 import { configureSpeech } from '../services/speech';
 import { load, save } from '../services/storage';
 import { applyTheme, watchSystemTheme } from '../services/theme';
-import type { Progress, Sector, Settings } from '../types';
+import type { Level, Progress, Sector, Settings } from '../types';
 
 /** Lo que deja una sesión terminada. */
 export interface SessionReport {
@@ -23,7 +23,8 @@ interface Store {
   progress: Progress;
   finishSession(r: SessionReport): void;
   readCuriosity(id: string, firstTry: boolean): number;
-  setProfile(profile: Sector[], packs: string[]): void;
+  setProfile(profile: Sector[], packs: string[], level: Level, placement?: Progress['placement']): void;
+  setLevel(level: Level, placement?: Progress['placement']): void;
   setSettings(s: Partial<Settings>): void;
   replace(p: Progress): void;
   reset(): void;
@@ -40,8 +41,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => save(progress), [progress]);
   useEffect(() => {
-    configureSpeech({ enabled: progress.settings.sound, rate: progress.settings.rate });
-  }, [progress.settings.sound, progress.settings.rate]);
+    configureSpeech({ enabled: progress.settings.sound, rate: progress.settings.rate, variety: progress.settings.variety });
+  }, [progress.settings.sound, progress.settings.rate, progress.settings.variety]);
   useEffect(() => applyTheme(progress.settings.theme), [progress.settings.theme]);
   useEffect(() => watchSystemTheme(() => ref.current.settings.theme), []);
 
@@ -78,7 +79,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       progress,
       finishSession,
       readCuriosity,
-      setProfile: (profile, packs) => setProgress((p) => ({ ...p, profile, packs, onboarded: true })),
+      setProfile: (profile, packs, level, placement) =>
+        setProgress((p) => ({ ...p, profile, packs, level, placement: placement ?? p.placement, onboarded: true })),
+      setLevel: (level, placement) => setProgress((p) => ({ ...p, level, placement: placement ?? p.placement })),
       setSettings: (s) => setProgress((p) => ({ ...p, settings: { ...p.settings, ...s } })),
       replace: (next) => setProgress(next),
       reset: () => setProgress({ ...emptyProgress(), packs: ref.current.packs, settings: ref.current.settings }),

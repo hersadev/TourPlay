@@ -139,6 +139,7 @@ export const fiesta: Lesson[] = [
         from: 'Toronto, Canadá',
         avatar: '🧑🏻',
         voice: 'm',
+        accent: 'ca',
       },
       turns: [
         {

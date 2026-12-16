@@ -3,10 +3,12 @@
  * onCheck, y la sesión enseña la corrección y bloquea el ejercicio (locked).
  */
 import { useEffect, useMemo, useState } from 'react';
-import { checkTyped, matchesPhrase } from '../engine/answer';
+import { americanWords, checkSentence, checkTyped, matchesPhrase } from '../engine/answer';
+import { checkNumber } from '../engine/numbers';
 import { shuffle } from '../engine/random';
 import { withGap } from '../engine/session';
-import { speak } from '../services/speech';
+import { speak, speechSupported, useEnglishVoice } from '../services/speech';
+import { useStore } from '../state/store';
 import type { Exercise } from '../types';
 import { Speak } from './ui';
 
@@ -14,8 +16,14 @@ export interface CheckResult {
   correct: boolean;
   /** Se aceptó con una errata: la forma bien escrita. */
   typo?: string;
+  /** Palabras escritas con ortografía americana (valen), en británico. */
+  american?: string[];
   /** Fallos en el ejercicio de parejas. */
   mistakes?: number;
+  /** Lo que se escribió, cuando ayuda a ver el fallo (dictado). */
+  typed?: string;
+  /** Lo que entendió el reconocimiento de voz, si se contestó hablando. */
+  heard?: string;
 }
 
 interface Props<E extends Exercise = Exercise> {
@@ -43,6 +51,14 @@ export function ExerciseView(props: Props) {
       return <TypeGap {...(props as Props<Of<'type-gap'>>)} />;
     case 'match':
       return <Match {...(props as Props<Of<'match'>>)} />;
+    case 'type-full':
+      return <TypeFull {...(props as Props<Of<'type-full'>>)} />;
+    case 'formalize':
+      return <Build {...(props as Props<Of<'formalize'>>)} />;
+    case 'dictation':
+      return <Dictation {...(props as Props<Of<'dictation'>>)} />;
+    case 'order':
+      return <Order {...(props as Props<Of<'order'>>)} />;
     case 'turn-npc':
     case 'turn-me':
       return null; // los dibuja el chat del juego de rol
@@ -210,14 +226,27 @@ function Prompt({ ex }: { ex: Of<'choose-en' | 'choose-es' | 'listen' | 'gap' | 
 
 // ---------- Construir con fichas ----------
 
-function Build({ ex, locked, onCheck }: Props<Of<'build'>>) {
+function Build({ ex, locked, onCheck }: Props<Of<'build' | 'formalize'>>) {
   const [chosen, setChosen] = useState<number[]>([]);
   const sentence = chosen.map((i) => ex.tiles[i]).join(' ');
   return (
     <>
       <div className="ex-body">
-        <p className="ex-kicker">Construye la frase en inglés</p>
-        <p className="prompt-es">{ex.phrase.es}</p>
+        {ex.type === 'formalize' ? (
+          <>
+            <p className="ex-kicker">Dilo de forma profesional</p>
+            <p className="muted small">Así lo diría alguien sin tacto. Tú se lo dices a un cliente:</p>
+            <div className="bubble informal" lang="en">
+              <span>{ex.informal}</span>
+            </div>
+            <p className="muted small">{ex.phrase.es}</p>
+          </>
+        ) : (
+          <>
+            <p className="ex-kicker">Construye la frase en inglés</p>
+            <p className="prompt-es">{ex.phrase.es}</p>
+          </>
+        )}
         <div className={`answer-line ${locked ? 'locked' : ''}`} lang="en" aria-live="polite">
           {chosen.length === 0 && <span className="muted small">Toca las palabras en orden</span>}
           {chosen.map((i) => (
@@ -260,7 +289,7 @@ function TypeGap({ ex, locked, onCheck }: Props<Of<'type-gap'>>) {
   const submit = () => {
     if (!value.trim()) return;
     const v = checkTyped(value, ex.phrase.key);
-    onCheck({ correct: v !== 'wrong', ...(v === 'typo' ? { typo: ex.phrase.key } : {}) });
+    onCheck({ correct: v !== 'wrong', ...(v === 'typo' ? { typo: ex.phrase.key } : {}), ...slip(value, v) });
   };
   return (
     <>
@@ -298,6 +327,197 @@ function TypeGap({ ex, locked, onCheck }: Props<Of<'type-gap'>>) {
       {!locked && (
         <Foot>
           <button type="button" className="btn btn-ink btn-block" disabled={!value.trim()} onClick={submit}>
+            Comprobar
+          </button>
+        </Foot>
+      )}
+    </>
+  );
+}
+
+/** Las palabras americanas de lo escrito, si se ha dado por bueno. */
+const slip = (value: string, v: 'exact' | 'typo' | 'wrong') => {
+  const american = v === 'wrong' ? [] : americanWords(value);
+  return american.length ? { american } : {};
+};
+
+/** Campo de texto en inglés, sin autocorrector (que «arreglaría» los fallos por el alumno). */
+function EnglishInput({
+  value,
+  onChange,
+  onSubmit,
+  locked,
+  placeholder,
+  multiline = false,
+  mode = 'text',
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onSubmit: () => void;
+  locked: boolean;
+  placeholder: string;
+  multiline?: boolean;
+  mode?: 'text' | 'decimal';
+}) {
+  const common = {
+    className: multiline ? 'type-input type-area' : 'type-input',
+    lang: 'en',
+    value,
+    disabled: locked,
+    autoFocus: true,
+    autoCapitalize: 'off',
+    autoComplete: 'off',
+    autoCorrect: 'off',
+    spellCheck: false,
+    placeholder,
+    'aria-label': 'Tu respuesta',
+  } as const;
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit();
+      }}
+    >
+      {multiline ? (
+        <textarea
+          {...common}
+          rows={3}
+          enterKeyHint="done"
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              onSubmit();
+            }
+          }}
+        />
+      ) : (
+        <input {...common} inputMode={mode} enterKeyHint="done" onChange={(e) => onChange(e.target.value)} />
+      )}
+    </form>
+  );
+}
+
+// ---------- Escribir la frase entera ----------
+
+function TypeFull({ ex, locked, onCheck }: Props<Of<'type-full'>>) {
+  const [value, setValue] = useState('');
+  const submit = () => {
+    if (!value.trim()) return;
+    const v = checkSentence(value, ex.phrase);
+    onCheck({ correct: v !== 'wrong', ...(v === 'typo' ? { typo: ex.phrase.en } : {}), ...slip(value, v) });
+  };
+  const n = ex.phrase.en.split(/\s+/).length;
+  return (
+    <>
+      <div className="ex-body">
+        <p className="ex-kicker">Escribe la frase entera en inglés</p>
+        <p className="prompt-es">{ex.phrase.es}</p>
+        <p className="muted small">
+          {n} palabras · el término clave es «<span lang="en">{ex.phrase.key}</span>»
+        </p>
+        <EnglishInput value={value} onChange={setValue} onSubmit={submit} locked={locked} placeholder="Escribe aquí…" multiline />
+      </div>
+      {!locked && (
+        <Foot>
+          <button type="button" className="btn btn-ink btn-block" disabled={!value.trim()} onClick={submit}>
+            Comprobar
+          </button>
+        </Foot>
+      )}
+    </>
+  );
+}
+
+// ---------- Dictado de números ----------
+
+function Dictation({ ex, locked, onCheck }: Props<Of<'dictation'>>) {
+  const [value, setValue] = useState('');
+  const { progress } = useStore();
+  const voice = useEnglishVoice() && speechSupported() && progress.settings.sound;
+  const { item } = ex;
+  useEffect(() => {
+    if (voice) void speak(item.say);
+  }, [item.say, voice]);
+  const submit = () => value.trim() && onCheck({ correct: checkNumber(item, value), typed: value.trim() });
+  const placeholder = { time: 'Ej.: 17:30', price: 'Ej.: 24,50', number: 'Ej.: 15', year: 'Ej.: 1988', phone: 'Ej.: 612 345 678', date: 'Ej.: 21/3' }[item.kind];
+  return (
+    <>
+      <div className="ex-body">
+        <p className="ex-kicker">Dictado · {item.ask}</p>
+        {voice ? (
+          <div className="listen-big">
+            <Speak text={item.say} slow big />
+          </div>
+        ) : (
+          <>
+            <p className="muted small">
+              {progress.settings.sound ? 'Sin voz inglesa en este dispositivo' : 'Tienes el audio desactivado'}: léelo y escríbelo en cifras.
+            </p>
+            <p className="prompt-en" lang="en">
+              {item.say}
+            </p>
+          </>
+        )}
+        {locked && voice && (
+          <p className="prompt-en" lang="en">
+            {item.say}
+          </p>
+        )}
+        <EnglishInput value={value} onChange={setValue} onSubmit={submit} locked={locked} placeholder={placeholder} mode={item.kind === 'time' || item.kind === 'date' ? 'text' : 'decimal'} />
+      </div>
+      {!locked && (
+        <Foot>
+          <button type="button" className="btn btn-ink btn-block" disabled={!value.trim()} onClick={submit}>
+            Comprobar
+          </button>
+        </Foot>
+      )}
+    </>
+  );
+}
+
+// ---------- Ordenar un diálogo ----------
+
+function Order({ ex, locked, onCheck }: Props<Of<'order'>>) {
+  // Posiciones de `lines` en el orden en que se han tocado.
+  const [chosen, setChosen] = useState<number[]>([]);
+  const label = (who: 'npc' | 'me') => (who === 'npc' ? ex.partner.name : 'Tú');
+  const full = chosen.length === ex.lines.length;
+  return (
+    <>
+      <div className="ex-body">
+        <p className="ex-kicker">Ordena la conversación</p>
+        <p className="muted small">Toca las líneas en el orden en que se dicen. Toca una ya puesta para quitarla.</p>
+        <ol className="order-done" aria-live="polite">
+          {chosen.map((li, k) => (
+            <li key={li}>
+              <button type="button" className={`order-line ${ex.lines[li].who}`} disabled={locked} onClick={() => setChosen((c) => c.filter((x) => x !== li))} lang="en">
+                <span className="order-who">
+                  {k + 1}. {label(ex.lines[li].who)}
+                </span>
+                {ex.lines[li].text}
+              </button>
+            </li>
+          ))}
+        </ol>
+        {!full && (
+          <div className="order-bank">
+            {ex.shuffled
+              .filter((li) => !chosen.includes(li))
+              .map((li) => (
+                <button key={li} type="button" className={`order-line ${ex.lines[li].who}`} disabled={locked} onClick={() => setChosen((c) => [...c, li])} lang="en">
+                  <span className="order-who">{label(ex.lines[li].who)}</span>
+                  {ex.lines[li].text}
+                </button>
+              ))}
+          </div>
+        )}
+      </div>
+      {!locked && (
+        <Foot>
+          <button type="button" className="btn btn-ink btn-block" disabled={!full} onClick={() => onCheck({ correct: chosen.every((li, k) => li === k) })}>
             Comprobar
           </button>
         </Foot>

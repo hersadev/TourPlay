@@ -1,7 +1,7 @@
 import { ProgressBar, TopBar, unitStyle } from '../components/ui';
 import { packMeta, sectorNames } from '../data';
 import { streak } from '../engine/dates';
-import { dueIds, nextUp, orderedUnits, rank, unitComplete, unitProgress } from '../engine/progress';
+import { dueIds, levelNames, nextUp, orderedUnits, rank, unitComplete, unitProgress } from '../engine/progress';
 import { navigate } from '../state/router';
 import { useStore } from '../state/store';
 
@@ -11,10 +11,13 @@ export function Home() {
   const due = dueIds(progress).length;
   const days = streak(progress.days);
   const r = rank(progress.xp);
-  const list = orderedUnits(progress.profile);
+  const list = orderedUnits(progress.profile, progress.level);
+  const mine = list.filter((u) => u.level && u.level === progress.level);
   const groups = [
+    ...(mine.length ? [{ title: `Tu itinerario · ${levelNames[progress.level!]}`, units: mine }] : []),
     { title: 'Sectores', units: list.filter((u) => !u.skill) },
-    { title: 'Para cualquier sector', units: list.filter((u) => u.skill) },
+    { title: 'Para cualquier sector', units: list.filter((u) => u.skill && !u.level) },
+    { title: mine.length ? 'Otro nivel' : 'Por nivel', units: list.filter((u) => u.level && u.level !== progress.level) },
   ];
 
   return (
@@ -58,6 +61,17 @@ export function Home() {
           <span className="continue-go" aria-hidden="true">
             ›
           </span>
+        </button>
+      )}
+
+      {!progress.level && (
+        <button type="button" className="due-card" onClick={() => navigate('/nivel')}>
+          <span aria-hidden="true">🎯</span>
+          <span className="grow">
+            <strong>¿Qué nivel tienes?</strong>
+            <span className="muted small"> · haz la prueba (3 min) y te diremos por dónde empezar</span>
+          </span>
+          <span aria-hidden="true">›</span>
         </button>
       )}
 

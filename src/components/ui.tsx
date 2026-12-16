@@ -1,11 +1,26 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { navigateTab, useRoute } from '../state/router';
 import { speak, speechSupported, type SpeakOptions } from '../services/speech';
+import type { Accent } from '../types';
 
 /** Botón de altavoz: dice el texto; con `slow`, también el botón de tortuga. */
-export function Speak({ text, voice, slow = false, label = 'Escuchar', big = false }: { text: string; voice?: 'f' | 'm'; slow?: boolean; label?: string; big?: boolean }) {
+export function Speak({
+  text,
+  voice,
+  accent,
+  slow = false,
+  label = 'Escuchar',
+  big = false,
+}: {
+  text: string;
+  voice?: 'f' | 'm';
+  accent?: Accent;
+  slow?: boolean;
+  label?: string;
+  big?: boolean;
+}) {
   if (!speechSupported()) return null;
-  const say = (o: SpeakOptions) => void speak(text, { voice, ...o });
+  const say = (o: SpeakOptions) => void speak(text, { voice, accent, ...o });
   return (
     <span className="speak">
       <button type="button" className={big ? 'speak-btn big' : 'speak-btn'} onClick={() => say({})} aria-label={label} title={label}>
@@ -25,6 +40,15 @@ export function SpeakerIcon() {
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
       <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
       <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function MicIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+      <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" />
+      <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
     </svg>
   );
 }

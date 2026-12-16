@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Speak, TopBar, unitStyle } from '../components/ui';
+import { Recorder } from '../components/Voice';
 import { curiositiesOf, packMeta, sectorColor } from '../data';
 import { shuffle } from '../engine/random';
 import { curiositiesRead } from '../engine/progress';
@@ -17,8 +18,16 @@ export function Curiosities() {
     <div className="page">
       <TopBar title="Cuéntalo como un guía" />
       <p className="muted pad-x">
-        Historias y datos curiosos de {names}, escritos como los contaría un guía. Escúchalos, léelos en voz alta y contesta la pregunta: {read}/{curiosities.length} leídas.
+        Historias y datos curiosos de {names}, escritos como los contaría un guía. Escúchalos, grábate contándolos y contesta la pregunta: {read}/{curiosities.length} leídas.
       </p>
+      <button type="button" className="due-card" onClick={() => navigate('/pronunciacion')}>
+        <span aria-hidden="true">🗣️</span>
+        <span className="grow">
+          <strong>Cómo se dicen los nombres</strong>
+          <span className="muted small"> · para que un cliente te entienda</span>
+        </span>
+        <span aria-hidden="true">›</span>
+      </button>
       <div className="curio-list">
         {curiosities.map((c) => (
           <button key={c.id} type="button" className="curio-card" style={unitStyle(sectorColor(c.sector))} onClick={() => navigate(`/curiosidades/${c.id}`)}>
@@ -94,6 +103,9 @@ export function CuriosityReader({ id }: { id: string }) {
           ))}
         </ul>
 
+        <h2 className="section-title">Cuéntalo tú</h2>
+        <Recorder text={c.en} />
+
         <h2 className="section-title">¿Lo has entendido?</h2>
         <p className="prompt-en" lang="en">
           {c.question.q}
@@ -124,6 +136,24 @@ export function CuriosityReader({ id }: { id: string }) {
             ✓ ¡Bien! {gained ? `+${gained} XP` : tries.length > 1 ? 'La próxima, a la primera.' : 'Ya la tenías leída.'}
           </p>
         )}
+
+        <details className="sources">
+          <summary>Fuentes de los datos</summary>
+          <ul>
+            {c.facts.map((f) => (
+              <li key={f.claim}>
+                {f.claim}{' '}
+                {f.source ? (
+                  <a href={f.source.url} target="_blank" rel="noreferrer">
+                    {f.source.title}
+                  </a>
+                ) : (
+                  <span className="muted">(pendiente de fuente: compruébalo antes de contarlo como dato exacto)</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
       </article>
       {next && (
         <div className="pad-x">

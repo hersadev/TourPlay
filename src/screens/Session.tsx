@@ -4,13 +4,15 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ExerciseView, Foot, highlight, type CheckResult } from '../components/Exercises';
-import { ProgressBar, Speak, Stamp, unitStyle } from '../components/ui';
+import { MicIcon, ProgressBar, Speak, Stamp, unitStyle } from '../components/ui';
 import { isScored, phraseOf, retry } from '../engine/session';
-import { speak, stop } from '../services/speech';
+import { heardOption } from '../engine/spoken';
+import { canListen, recognitionMessage, recognize, RecognitionError } from '../services/recognition';
+import { isNative, speak, stop } from '../services/speech';
 import { useStore } from '../state/store';
-import type { Exercise, Partner } from '../types';
+import type { Exercise, Partner, Variety } from '../types';
 
-export type SessionMode = 'lesson' | 'roleplay' | 'review' | 'situations';
+export type SessionMode = 'lesson' | 'roleplay' | 'review' | 'situations' | 'dictation';
 
 interface Entry {
   ex: Exercise;
@@ -28,11 +30,11 @@ interface Props {
   next?: { label: string; go: () => void };
 }
 
-const XP_PER = { lesson: 10, roleplay: 10, review: 5, situations: 5 } as const;
+const XP_PER = { lesson: 10, roleplay: 10, review: 5, situations: 5, dictation: 5 } as const;
 export const PERFECT_BONUS = 20;
 
 export function Session({ title, exercises, mode, color, lessonId, stamp, onExit, next }: Props) {
-  const { finishSession } = useStore();
+  const { finishSession, progress } = useStore();
   const [queue, setQueue] = useState<Entry[]>(() => exercises.map((ex) => ({ ex, retry: false })));
   const [i, setI] = useState(0);
   const [result, setResult] = useState<CheckResult | null>(null);
@@ -98,17 +100,18 @@ export function Session({ title, exercises, mode, color, lessonId, stamp, onExit
           <ExerciseView ex={entry.ex} locked={!!result} onCheck={check} />
         )}
       </main>
-      {result && <Feedback ex={entry.ex} r={result} onNext={advance} />}
+      {result && <Feedback ex={entry.ex} r={result} onNext={advance} variety={progress.settings.variety} />}
     </div>
   );
 }
 
 // ---------- Corrección ----------
 
-function Feedback({ ex, r, onNext }: { ex: Exercise; r: CheckResult; onNext: () => void }) {
+function Feedback({ ex, r, onNext, variety }: { ex: Exercise; r: CheckResult; onNext: () => void; variety: Variety }) {
   const solution = solutionOf(ex);
-  const explain = ex.type === 'respond' ? ex.item.why : null;
-  const good = r.correct ? (r.typo ? 'Casi perfecto' : ex.type === 'match' ? '¡Todas bien!' : pick(PRAISE)) : ex.type === 'match' ? `Hecho, con ${r.mistakes} fallo${r.mistakes === 1 ? '' : 's'}` : 'No es esa';
+  const explain = ex.type === 'respond' ? ex.item.why : ex.type === 'formalize' ? ex.phrase.note : null;
+  const alwaysShow = ex.type === 'gap' || ex.type === 'type-gap' || ex.type === 'respond' || ex.type === 'dictation' || ex.type === 'formalize';
+  const good = r.correct ? (r.typo ? 'Casi perfecto' : ex.type === 'match' ? '¡Todas bien!' : pick(PRAISE)) : ex.type === 'match' ? `Hecho, con ${r.mistakes} fallo${r.mistakes === 1 ? '' : 's'}` : ex.type === 'order' ? 'No es ese orden' : ex.type === 'dictation' ? 'No es ese número' : 'No es esa';
   return (
     <div className={`feedback ${r.correct ? 'ok' : 'bad'}`} role="status">
       <div className="feedback-inner">
@@ -121,7 +124,18 @@ function Feedback({ ex, r, onNext }: { ex: Exercise; r: CheckResult; onNext: () 
             Se escribe <strong lang="en">{r.typo}</strong>. En un cartel o un correo, cuenta.
           </p>
         )}
-        {solution && (!r.correct || ex.type === 'gap' || ex.type === 'type-gap' || ex.type === 'respond') && (
+        {r.american && variety === 'gb' && (
+          <p>
+            Vale, pero es ortografía americana. En británico: <strong lang="en">{r.american.join(', ')}</strong>.
+          </p>
+        )}
+        {r.heard && (
+          <p className="small">
+            Has dicho: «<span lang="en">{r.heard}</span>»
+          </p>
+        )}
+        {r.typed && !r.correct && <p className="small">Has escrito «{r.typed}».</p>}
+        {solution && (!r.correct || alwaysShow) && (
           <p className="feedback-solution" lang="en">
             {!r.correct && <span className="muted small">Solución: </span>}
             {solution}
@@ -154,6 +168,25 @@ function solutionOf(ex: Exercise): React.ReactNode {
       return ex.item.answer;
     case 'turn-me':
       return ex.answer;
+    case 'type-full':
+    case 'formalize':
+      return ex.phrase.en;
+    case 'dictation':
+      return (
+        <>
+          <strong>{ex.item.shown}</strong> · <span className="muted">{ex.item.say}</span>
+        </>
+      );
+    case 'order':
+      return (
+        <ol className="order-solution">
+          {ex.lines.map((l, k) => (
+            <li key={k}>
+              <strong>{l.who === 'npc' ? ex.partner.name : 'Tú'}:</strong> {l.text}
+            </li>
+          ))}
+        </ol>
+      );
     default:
       return null;
   }
@@ -168,11 +201,15 @@ function Chat({ queue, i, locked, onCheck }: { queue: Entry[]; i: number; locked
   const history = queue.slice(0, i).filter((e) => !e.retry && (e.ex.type === 'turn-npc' || e.ex.type === 'turn-me'));
   const endRef = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<string | null>(null);
+  const { progress } = useStore();
+  // Decir la respuesta en vez de tocarla, si se quiere y se puede; «Prefiero tocar» lo quita en este turno.
+  const [tap, setTap] = useState(false);
+  const spoken = current.type === 'turn-me' && progress.settings.speakTurns && canListen() && !tap;
 
   useEffect(() => {
-    if (current.type === 'turn-npc') void speak(current.text, { voice: partner.voice });
+    if (current.type === 'turn-npc') void speak(current.text, { voice: partner.voice, accent: partner.accent });
     endRef.current?.scrollIntoView({ block: 'end' });
-  }, [current, partner.voice]);
+  }, [current, partner.voice, partner.accent]);
 
   return (
     <>
@@ -193,6 +230,16 @@ function Chat({ queue, i, locked, onCheck }: { queue: Entry[]; i: number; locked
           <>
             {queue[i].retry && <NpcBubble text={current.prompt} es="" partner={partner} />}
             <p className="ex-kicker">Tu turno · {current.hint}</p>
+            {spoken && !locked ? (
+              <SpokenTurn
+                options={current.options}
+                onHeard={(option, heard) => {
+                  setPicked(option);
+                  onCheck({ correct: option === current.answer, heard });
+                }}
+                onTap={() => setTap(true)}
+              />
+            ) : (
             <div className="options" role="radiogroup">
               {current.options.map((o) => {
                 const state = locked ? (o === current.answer ? 'right' : o === picked ? 'wrong' : 'dim') : o === picked ? 'picked' : '';
@@ -203,11 +250,12 @@ function Chat({ queue, i, locked, onCheck }: { queue: Entry[]; i: number; locked
                 );
               })}
             </div>
+            )}
           </>
         )}
         <div ref={endRef} />
       </div>
-      {!locked && (
+      {!locked && !spoken && (
         <Foot>
           {current.type === 'turn-npc' ? (
             <button type="button" className="btn btn-ink btn-block" onClick={() => onCheck({ correct: true })} autoFocus>
@@ -224,6 +272,62 @@ function Chat({ queue, i, locked, onCheck }: { queue: Entry[]; i: number; locked
   );
 }
 
+/**
+ * Tu turno, en voz alta: se ven las respuestas posibles y se dice la que se elige. Lo que se oye
+ * se compara con todas; si no se parece a ninguna, se pide repetir sin contar fallo.
+ */
+function SpokenTurn({ options, onHeard, onTap }: { options: string[]; onHeard: (option: string, heard: string) => void; onTap: () => void }) {
+  const [listening, setListening] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [misses, setMisses] = useState(0);
+  const rec = useRef<{ abort: () => void } | null>(null);
+  useEffect(() => () => rec.current?.abort(), []);
+
+  const listen = () => {
+    if (listening) return rec.current?.abort();
+    setListening(true);
+    setMessage(null);
+    const r = recognize();
+    rec.current = r;
+    r.result.then(
+      (alts) => {
+        setListening(false);
+        const hit = heardOption(alts, options);
+        if (hit) return onHeard(hit.option, alts[0]);
+        setMisses((n) => n + 1);
+        setMessage(`No lo he entendido bien. He oído «${alts[0]}». Dilo otra vez, despacio y claro.`);
+      },
+      (err: unknown) => {
+        setListening(false);
+        const code = err instanceof RecognitionError ? err.code : '';
+        if (code !== 'aborted') setMessage(recognitionMessage(code));
+      },
+    );
+  };
+
+  return (
+    <div className="spoken-turn">
+      <p className="muted small">Elige qué contestar y dilo en voz alta:</p>
+      <ul className="spoken-options" lang="en">
+        {options.map((o) => (
+          <li key={o}>{o}</li>
+        ))}
+      </ul>
+      <div className="mic-row">
+        <button type="button" className={listening ? 'mic-btn on' : 'mic-btn'} onClick={listen} aria-label={listening ? 'Dejar de escuchar' : 'Hablar'}>
+          <MicIcon />
+        </button>
+      </div>
+      <p className="mic-status" aria-live="polite">
+        {listening ? 'Te escucho…' : (message ?? 'Toca el micrófono y habla.')}
+      </p>
+      <button type="button" className={misses >= 2 ? 'btn btn-secondary btn-block' : 'link small center-block'} onClick={onTap}>
+        Prefiero tocar la respuesta
+      </button>
+    </div>
+  );
+}
+
 function PartnerCard({ partner }: { partner: Partner }) {
   return (
     <div className="partner">
@@ -232,7 +336,10 @@ function PartnerCard({ partner }: { partner: Partner }) {
       </span>
       <div>
         <strong>{partner.name}</strong>
-        <div className="muted small">{partner.from}</div>
+        <div className="muted small">
+          {partner.from}
+          {!isNative(partner.accent) && ' · el inglés no es su lengua materna'}
+        </div>
       </div>
     </div>
   );
@@ -244,7 +351,7 @@ function NpcBubble({ text, es, partner, fresh = false }: { text: string; es: str
     <div className={fresh ? 'npc-wrap fresh' : 'npc-wrap'}>
       <div className="bubble npc" lang="en">
         <span>{text}</span>
-        <Speak text={text} voice={partner.voice} />
+        <Speak text={text} voice={partner.voice} accent={partner.accent} />
       </div>
       {es && (
         <button type="button" className="link small" onClick={() => setShowEs((s) => !s)}>
@@ -277,7 +384,7 @@ function Complete({
   next?: { label: string; go: () => void };
 }) {
   const perfect = score === 100;
-  const heading = mode === 'review' ? 'Repaso hecho' : mode === 'situations' ? 'Simulacro terminado' : perfect ? 'Sin fallos' : 'Lección completada';
+  const heading = { review: 'Repaso hecho', situations: 'Simulacro terminado', dictation: 'Dictado terminado', lesson: perfect ? 'Sin fallos' : 'Lección completada', roleplay: perfect ? 'Sin fallos' : 'Lección completada' }[mode];
   return (
     <div className="complete" style={unitStyle(color)}>
       <div className="complete-body">
@@ -302,7 +409,7 @@ function Complete({
             <span>XP</span>
           </div>
         </div>
-        {!perfect && mode !== 'review' && <p className="muted small">Lo que has fallado entra en tu repaso de hoy.</p>}
+        {!perfect && (mode === 'lesson' || mode === 'roleplay' || mode === 'situations') && <p className="muted small">Lo que has fallado entra en tu repaso de hoy.</p>}
       </div>
       <Foot>
         {next && (

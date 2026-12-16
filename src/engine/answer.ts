@@ -1,8 +1,10 @@
 /**
  * Comparar lo que se escribe o se construye con la frase: sin mayúsculas, sin puntuación y
- * con las contracciones desplegadas, para que «I'm afraid» y «I am afraid» valgan igual.
+ * con las contracciones desplegadas, para que «I'm afraid» y «I am afraid» valgan igual. La
+ * ortografía americana (color, center) vale igual que la británica; slip() dice si la hubo.
  */
 import type { Phrase } from '../types';
+import { toBritish } from './spelling';
 
 const CONTRACTIONS: [RegExp, string][] = [
   [/\bcan't\b/g, 'cannot'],
@@ -33,13 +35,19 @@ export function normalize(text: string): string {
     .trim();
 }
 
+/** Normalizado y con ortografía británica: para comparar sin que cuente la variante. */
+export const canon = (text: string) => toBritish(normalize(text)).text;
+
 /** Las formas que valen para una frase. */
 export const accepted = (p: Phrase): string[] => [p.en, ...(p.accept ?? [])];
 
 export function matchesPhrase(input: string, p: Phrase): boolean {
-  const n = normalize(input);
-  return accepted(p).some((a) => normalize(a) === n);
+  const n = canon(input);
+  return accepted(p).some((a) => canon(a) === n);
 }
+
+/** Las palabras escritas con ortografía americana, ya en británico (para avisar). */
+export const americanWords = (input: string): string[] => [...new Set(toBritish(normalize(input)).changed)];
 
 /** Distancia de edición (Levenshtein). */
 export function distance(a: string, b: string): number {
@@ -63,10 +71,34 @@ export type TypeVerdict = 'exact' | 'typo' | 'wrong';
  * se da por buena, pero se avisa: en el trabajo, un folleto con faltas no vale.
  */
 export function checkTyped(input: string, expected: string): TypeVerdict {
-  const a = normalize(input);
-  const b = normalize(expected);
+  const a = canon(input);
+  const b = canon(expected);
   if (a === b) return 'exact';
   if (b.replace(/\s/g, '').length >= 6 && distance(a, b) <= 1) return 'typo';
+  return 'wrong';
+}
+
+/**
+ * La frase entera escrita. Vale con una errata por cada palabra larga (seis letras o más) y
+ * como mucho dos en total; las palabras cortas tienen que estar bien. Una terminación de más o
+ * de menos (close por closed, room por rooms) no es una errata: es gramática, y no vale.
+ */
+export function checkSentence(input: string, p: Phrase): TypeVerdict {
+  if (matchesPhrase(input, p)) return 'exact';
+  const typed = canon(input).split(' ');
+  for (const form of accepted(p)) {
+    const want = canon(form).split(' ');
+    if (want.length !== typed.length) continue;
+    let typos = 0;
+    let ok = true;
+    for (let i = 0; i < want.length && ok; i++) {
+      if (want[i] === typed[i]) continue;
+      const ending = want[i].startsWith(typed[i]) || typed[i].startsWith(want[i]);
+      if (want[i].length >= 6 && !ending && distance(want[i], typed[i]) <= 1) typos++;
+      else ok = false;
+    }
+    if (ok && typos <= 2) return 'typo';
+  }
   return 'wrong';
 }
 

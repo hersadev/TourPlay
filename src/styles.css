@@ -399,3 +399,52 @@ details { margin-top: 12px; font-size: 0.85rem; }
 .station-group .muted { font-weight: 400; }
 .unit-packs { font-size: 0.76rem; color: var(--muted); }
 .loading { min-height: 100dvh; display: grid; place-items: center; color: var(--muted); }
+
+/* ---------- Ejercicios nuevos ---------- */
+.type-area { resize: vertical; min-height: 96px; line-height: 1.45; }
+.bubble.informal { background: color-mix(in srgb, var(--bad) 8%, var(--card)); border: 1px dashed var(--line-strong); margin: 4px 0 10px; font-style: italic; }
+.order-done { list-style: none; margin: 10px 0 14px; padding: 0; display: grid; gap: 8px; min-height: 40px; border-bottom: 2px solid var(--line-strong); padding-bottom: 12px; }
+.order-bank { display: grid; gap: 8px; }
+.order-line {
+  width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--card); line-height: 1.4;
+}
+.order-line.me { border-left: 5px solid var(--unit); }
+.order-line.npc { border-left: 5px solid var(--sea); }
+.order-who { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.order-solution { margin: 6px 0 0; padding-left: 20px; font-weight: 400; display: grid; gap: 4px; }
+
+/* ---------- Micrófono ---------- */
+.mic-row { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 0 6px; }
+.mic-btn {
+  width: 76px; height: 76px; border-radius: 50%; border: 0; display: grid; place-items: center;
+  background: var(--unit); color: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--unit) 35%, transparent);
+}
+.mic-btn.on { animation: pulse 1.2s ease-in-out infinite; background: var(--bad); }
+@keyframes pulse { 50% { transform: scale(1.08); } }
+.mic-status { text-align: center; font-size: 0.92rem; color: var(--muted); min-height: 1.4em; }
+.spoken-options { margin: 6px 0 4px; padding: 0; list-style: none; display: grid; gap: 8px; }
+.spoken-options li { padding: 12px 14px; border-radius: var(--radius); border: 2px dashed var(--line-strong); background: var(--card); line-height: 1.4; }
+.link.center-block, .center-block { display: block; margin: 4px auto 0; text-align: center; }
+.recorder { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.rec-stop { width: 24px; height: 24px; border-radius: 4px; background: #fff; }
+.rec-time { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--bad); min-width: 52px; }
+.rec-audio { width: 100%; margin: 4px 0 8px; }
+.setting-row.no-line { border-bottom: 0; padding: 4px 0; }
+.term-tools { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.say-it { display: inline-flex; align-items: center; gap: 6px; }
+.speak-btn.mic { background: color-mix(in srgb, var(--unit) 14%, var(--card)); color: var(--unit); }
+.speak-btn.mic svg { width: 20px; height: 20px; }
+.speak-btn.mic.on { background: var(--bad); color: #fff; }
+.say-result { font-size: 0.8rem; color: var(--muted); max-width: 150px; }
+.say-result.ok { color: var(--ok); font-weight: 700; }
+.say-result.miss { color: var(--bad); }
+
+/* ---------- Fuentes y nivel ---------- */
+.sources { margin-top: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.sources summary { font-weight: 700; cursor: pointer; }
+.sources ul { padding-left: 18px; margin: 8px 0 0; display: grid; gap: 6px; line-height: 1.45; }
+.sources a { color: var(--sea); }
+.placement-result { background: var(--card); border: 1px solid var(--line); border-top: 6px solid var(--terracota); border-radius: var(--radius); padding: 14px 16px; margin: 10px 0; }
+.placement-result h2 { font-family: var(--serif); font-size: 1.6rem; color: var(--terracota); }
+.level-badge { min-width: 52px; height: 40px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 0.82rem; background: color-mix(in srgb, var(--terracota) 14%, var(--card)); color: var(--terracota); flex: none; }

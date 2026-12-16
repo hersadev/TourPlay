@@ -52,6 +52,7 @@ export const hotel: Lesson[] = [
         from: 'Dublín, Irlanda',
         avatar: '👨🏼',
         voice: 'm',
+        accent: 'ie',
       },
       turns: [
         {

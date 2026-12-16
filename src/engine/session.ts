@@ -4,8 +4,9 @@
  * opciones incorrectas.
  */
 import { allPhrases, glossary, unitPhrases } from '../data';
-import type { Exercise, Lesson, Phrase, Respond, Unit } from '../types';
+import type { DialogueLine, Exercise, Lesson, NumberKind, Phrase, Respond, Unit } from '../types';
 import { words } from './answer';
+import { numberItems } from './numbers';
 import { sample, shuffle } from './random';
 
 export interface BuildOptions {
@@ -70,6 +71,27 @@ export function build(p: Phrase, unit: Unit | undefined, rnd: () => number): Exe
 
 /** Frases largas se completan en vez de construirse: con más de doce fichas cuesta ver la frase. */
 const buildable = (p: Phrase) => words(p.en).length <= 12;
+/** Escribir la frase entera, solo si es corta: lo que se practica es escribirla bien, no memorizarla. */
+const typeable = (p: Phrase) => words(p.en).length <= 10;
+
+/**
+ * Pasar a formal: se ve cómo lo diría alguien sin tacto y se construye la frase profesional. Las
+ * fichas de más salen de la versión informal, que es la tentación.
+ */
+export function formalize(p: Phrase, rnd: () => number): Exercise {
+  const own = words(p.en);
+  const inside = new Set(own.map(lower));
+  const extra = [...new Set(words(p.informal ?? '').filter((w) => !inside.has(lower(w))))];
+  return { type: 'formalize', phrase: p, informal: p.informal ?? '', tiles: shuffle([...own, ...shuffle(extra, rnd).slice(0, 3)], rnd) };
+}
+
+/** Dictado: frases con números, horas y precios para escribir en cifras. */
+export function buildDictation(n: number, rnd: () => number = Math.random, kinds?: readonly NumberKind[]): Exercise[] {
+  return numberItems(n, rnd, kinds).map((item) => ({ type: 'dictation', item }));
+}
+
+/** Sectores cuyas lecciones llevan también dictado de números. */
+const NUMBER_SECTORS = new Set(['phone', 'basics']);
 
 export function respond(item: Respond, rnd: () => number): Exercise {
   return { type: 'respond', item, options: shuffle([item.answer, ...item.wrong], rnd) };
@@ -82,12 +104,20 @@ function match(unit: Unit, rnd: () => number): Exercise | null {
   return { type: 'match', pairs: sample(group.terms, 4, rnd).map((t) => ({ en: t.en, es: t.es })) };
 }
 
-/** Un ejercicio de práctica de una frase ya presentada, del tipo que toque. */
-export function practice(kind: 'build' | 'gap' | 'type-gap' | 'listen' | 'choose-en', p: Phrase, unit: Unit | undefined, opts: BuildOptions): Exercise {
+export type PracticeKind = 'build' | 'gap' | 'type-gap' | 'type-full' | 'formalize' | 'listen' | 'choose-en';
+
+/** Un ejercicio de práctica de una frase ya presentada, del tipo que toque (o el que le quepa). */
+export function practice(kind: PracticeKind, p: Phrase, unit: Unit | undefined, opts: BuildOptions): Exercise {
   const rnd = opts.rnd ?? Math.random;
+  if (kind === 'formalize' && (!p.informal || !buildable(p))) kind = 'build';
+  if (kind === 'type-full' && !typeable(p)) kind = 'type-gap';
   if (kind === 'listen' && !opts.speech) kind = 'choose-en';
   if (kind === 'build' && !buildable(p)) kind = 'gap';
   switch (kind) {
+    case 'formalize':
+      return formalize(p, rnd);
+    case 'type-full':
+      return { type: 'type-full', phrase: p };
     case 'build':
       return build(p, unit, rnd);
     case 'gap':
@@ -115,10 +145,14 @@ export function buildLesson(lesson: Lesson, unit: Unit, opts: BuildOptions): Exe
     first.push(i % 2 === 0 ? chooseEs(p, unit, rnd) : chooseEn(p, unit, rnd));
   });
 
-  const kinds = ['build', 'gap', 'type-gap', 'listen'] as const;
+  const kinds = ['build', 'gap', 'type-gap', 'listen', 'type-full'] as const;
   const offset = Math.floor(rnd() * kinds.length);
-  const second = shuffle(phrases, rnd).map((p, i) => practice(kinds[(i + offset) % kinds.length], p, unit, opts));
-  const situations = (lesson.respond ?? []).map((r) => respond(r, rnd));
+  // Las frases con versión informal se practican pasándolas a formal.
+  const second = shuffle(phrases, rnd).map((p, i) => practice(p.informal ? 'formalize' : kinds[(i + offset) % kinds.length], p, unit, opts));
+  const situations: Exercise[] = [
+    ...(lesson.respond ?? []).map((r) => respond(r, rnd)),
+    ...(NUMBER_SECTORS.has(unit.sector) ? buildDictation(2, rnd) : []),
+  ];
   // Las situaciones, repartidas entre la segunda ronda y no todas al final.
   const mixed: Exercise[] = [];
   const step = Math.max(1, Math.ceil(second.length / (situations.length + 1)));
@@ -132,9 +166,36 @@ export function buildLesson(lesson: Lesson, unit: Unit, opts: BuildOptions): Exe
   return [...first, ...(m ? [m] : []), ...mixed];
 }
 
+/** Cuántas líneas seguidas se ordenan al final de un juego de rol. */
+export const ORDER_LINES = 5;
+
+/**
+ * Ordenar un trozo de la conversación: unas líneas seguidas, desordenadas. Cada una lleva quién
+ * la dice, así que el orden sale del sentido.
+ */
+export function orderDialogue(lesson: Lesson, rnd: () => number = Math.random): Exercise | null {
+  const rp = lesson.roleplay;
+  if (!rp) return null;
+  const all: DialogueLine[] = rp.turns.map((t) => ('npc' in t ? { who: 'npc', text: t.npc } : { who: 'me', text: t.me.answer }));
+  const size = Math.min(ORDER_LINES, all.length);
+  if (size < 3) return null;
+  const start = Math.floor(rnd() * (all.length - size + 1));
+  const lines = all.slice(start, start + size);
+  const order = lines.map((_, i) => i);
+  let shuffled = shuffle(order, rnd);
+  while (shuffled.every((v, i) => v === i)) shuffled = shuffle(order, rnd);
+  return { type: 'order', lines, shuffled, partner: rp.partner };
+}
+
 export function buildRoleplay(lesson: Lesson, rnd: () => number = Math.random): Exercise[] {
   const rp = lesson.roleplay;
   if (!rp) return [];
+  const order = orderDialogue(lesson, rnd);
+  return [...chat(lesson, rnd), ...(order ? [order] : [])];
+}
+
+function chat(lesson: Lesson, rnd: () => number): Exercise[] {
+  const rp = lesson.roleplay!;
   let lastNpc = '';
   return rp.turns.map((t): Exercise => {
     if ('npc' in t) {
@@ -155,7 +216,7 @@ export function buildRoleplay(lesson: Lesson, rnd: () => number = Math.random): 
 /** Repaso: un ejercicio de producción por frase, de tipos variados. */
 export function buildReview(phrases: { phrase: Phrase; unit: Unit }[], opts: BuildOptions): Exercise[] {
   const rnd = opts.rnd ?? Math.random;
-  const kinds = ['build', 'gap', 'type-gap', 'listen', 'choose-en'] as const;
+  const kinds = ['build', 'gap', 'type-gap', 'type-full', 'listen', 'choose-en', 'formalize'] as const;
   return shuffle(phrases, rnd).map(({ phrase, unit }) => practice(kinds[Math.floor(rnd() * kinds.length)], phrase, unit, opts));
 }
 
@@ -175,7 +236,13 @@ export function retry(ex: Exercise, rnd: () => number = Math.random): Exercise {
     case 'turn-me':
       return { ...ex, options: shuffle(ex.options, rnd) };
     case 'build':
+    case 'formalize':
       return { ...ex, tiles: shuffle(ex.tiles, rnd) };
+    case 'order': {
+      let shuffled = shuffle(ex.shuffled, rnd);
+      while (shuffled.every((v, i) => v === i)) shuffled = shuffle(ex.shuffled, rnd);
+      return { ...ex, shuffled };
+    }
     default:
       return ex;
   }

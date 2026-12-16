@@ -28,6 +28,14 @@ export function Glossary({ sector }: { sector?: string }) {
   return (
     <div className="page">
       <TopBar title="Glosario técnico" />
+      <button type="button" className="due-card" onClick={() => navigate('/pronunciacion')}>
+        <span aria-hidden="true">🗣️</span>
+        <span className="grow">
+          <strong>Pronunciación</strong>
+          <span className="muted small"> · nombres del destino y palabras traicioneras como «quay»</span>
+        </span>
+        <span aria-hidden="true">›</span>
+      </button>
       <div className="search">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Busca en inglés o en español" aria-label="Buscar en el glosario" />
       </div>

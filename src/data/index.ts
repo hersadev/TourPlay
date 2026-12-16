@@ -22,11 +22,18 @@ import { mice } from './units/mice';
 import { phone } from './units/phone';
 import { writing } from './units/writing';
 import { sales } from './units/sales';
+import { world } from './units/world';
+import { basics } from './units/basics';
+import { guide } from './units/guide';
+import { informal } from './register';
 
-/** La ruta, en el orden recomendado para quien no elige sector: los sectores y luego las habilidades. */
+/**
+ * La ruta, en el orden recomendado para quien no elige sector: los sectores, las habilidades y
+ * los itinerarios de nivel (que progress.orderedUnits pone delante a quien tiene ese nivel).
+ */
 export const units: Unit[] = [
   info, heritage, cruise, museum, golf, beach, active, food, rural, hotel, transport, health, fiesta, mice,
-  phone, sales, writing,
+  phone, sales, writing, world, basics, guide,
 ];
 export const sectorUnits = units.filter((u) => !u.skill);
 export const skillUnits = units.filter((u) => u.skill);
@@ -49,6 +56,9 @@ export const sectorNames: Record<Sector, string> = {
   phone: 'Teléfono y reservas',
   writing: 'Escrito profesional',
   sales: 'Quejas y ventas',
+  world: 'Clientes de todo el mundo',
+  basics: 'Primeros pasos (A2)',
+  guide: 'Guía oficial (C1)',
 };
 
 // ---------- Paquetes cargados ----------
@@ -62,6 +72,12 @@ function index(unit: Unit, lesson: Lesson, pack?: Pack) {
   for (const phrase of lesson.phrases ?? []) phraseIndex.set(phrase.id, { phrase, unit, lesson });
 }
 for (const unit of units) for (const lesson of unit.lessons) index(unit, lesson);
+
+// Las versiones informales, en su frase.
+for (const [id, text] of Object.entries(informal)) {
+  const found = phraseIndex.get(id);
+  if (found) found.phrase.informal = text;
+}
 
 /** Da de alta un paquete ya descargado: sus lecciones quedan marcadas con su id. */
 export function registerPack(pack: Pack) {

@@ -58,6 +58,7 @@ export const heritage: Lesson[] = [
         from: 'Cork, Irlanda',
         avatar: '👨🏻‍🦰',
         voice: 'm',
+        accent: 'ie',
       },
       turns: [
         {

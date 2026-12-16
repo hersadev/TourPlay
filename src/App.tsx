@@ -5,7 +5,9 @@ import { Glossary } from './screens/Glossary';
 import { Home } from './screens/Home';
 import { LessonRoute } from './screens/LessonRoute';
 import { Onboarding } from './screens/Onboarding';
+import { PlacementRoute } from './screens/Placement';
 import { Profile } from './screens/Profile';
+import { Pronunciation } from './screens/Pronunciation';
 import { Review, ReviewSession } from './screens/Review';
 import { UnitScreen } from './screens/UnitScreen';
 import { usePacks } from './state/content';
@@ -52,7 +54,7 @@ export function App() {
     case 'leccion':
       return second ? <LessonRoute id={second} /> : <Redirect to="/" />;
     case 'repaso':
-      if (second === 'frases' || second === 'libre' || second === 'situaciones') return <ReviewSession key={second} kind={second} />;
+      if (second === 'frases' || second === 'libre' || second === 'situaciones' || second === 'dictado') return <ReviewSession key={second} kind={second} />;
       return (
         <Tabbed>
           <Review />
@@ -70,6 +72,14 @@ export function App() {
       ) : (
         <Tabbed>
           <Curiosities />
+        </Tabbed>
+      );
+    case 'nivel':
+      return <PlacementRoute />;
+    case 'pronunciacion':
+      return (
+        <Tabbed>
+          <Pronunciation />
         </Tabbed>
       );
     case 'perfil':

@@ -3,7 +3,7 @@
  * guía según su XP y los sellos del pasaporte.
  */
 import { curiositiesOf, DEFAULT_PACKS, findLesson, findPhrase, packLessons, unitLessons, units } from '../data';
-import type { Lesson, Progress, Sector, Unit } from '../types';
+import type { Lesson, Level, Progress, Sector, Unit } from '../types';
 import { dayKey } from './dates';
 import { migrateV1, type V1Shape } from './migrate';
 import { isDue, isMastered } from './srs';
@@ -13,13 +13,17 @@ export const emptyProgress = (): Progress => ({
   onboarded: false,
   profile: [],
   packs: [...DEFAULT_PACKS],
+  level: null,
   xp: 0,
   days: [],
   lessons: {},
   srs: {},
   curiosities: {},
-  settings: { sound: true, rate: 1, theme: 'auto' },
+  settings: { sound: true, rate: 1, theme: 'auto', variety: 'gb', speakTurns: true },
 });
+
+export const LEVELS: Level[] = ['a2', 'b1', 'c1'];
+export const levelNames: Record<Level, string> = { a2: 'A2', b1: 'B1–B2', c1: 'C1' };
 
 export const isDone = (p: Progress, lessonId: string) => !!p.lessons[lessonId];
 
@@ -53,15 +57,23 @@ export function unitProgress(p: Progress, unit: Unit): { done: number; total: nu
 
 export const unitComplete = (p: Progress, unit: Unit) => lessonsOf(p, unit).every((l) => isDone(p, l.id));
 
-/** Los sectores en el orden de la ruta, con los del perfil delante. */
-export function orderedUnits(profile: readonly Sector[]): Unit[] {
-  if (!profile.length) return units;
-  return [...units.filter((u) => profile.includes(u.sector)), ...units.filter((u) => !profile.includes(u.sector))];
+/**
+ * La ruta en orden: el itinerario del propio nivel delante (A2 o C1), luego los sectores del
+ * perfil, el resto y, al final, los itinerarios de los otros niveles.
+ */
+export function orderedUnits(profile: readonly Sector[], level: Level | null = null): Unit[] {
+  const plain = units.filter((u) => !u.level);
+  return [
+    ...units.filter((u) => u.level && u.level === level),
+    ...plain.filter((u) => profile.includes(u.sector)),
+    ...plain.filter((u) => !profile.includes(u.sector)),
+    ...units.filter((u) => u.level && u.level !== level),
+  ];
 }
 
-/** La siguiente lección por hacer: primero en los sectores del perfil. */
+/** La siguiente lección por hacer: primero el itinerario de su nivel y los sectores del perfil. */
 export function nextUp(p: Progress): { unit: Unit; lesson: Lesson } | null {
-  for (const unit of orderedUnits(p.profile)) {
+  for (const unit of orderedUnits(p.profile, p.level)) {
     const lesson = lessonsOf(p, unit).find((l) => !isDone(p, l.id) && isUnlocked(p, unit, l));
     if (lesson) return { unit, lesson };
   }
@@ -133,6 +145,7 @@ export function parseBackup(raw: unknown): Progress | null {
     onboarded: !!r.onboarded,
     profile: Array.isArray(r.profile) ? r.profile : [],
     packs: packs.length ? packs : base.packs,
+    level: LEVELS.includes(r.level as Level) ? r.level : null,
     days: Array.isArray(r.days) ? r.days.filter((d) => typeof d === 'string') : [],
     curiosities: r.curiosities && typeof r.curiosities === 'object' ? r.curiosities : {},
     settings: { ...base.settings, ...(r.settings ?? {}) },

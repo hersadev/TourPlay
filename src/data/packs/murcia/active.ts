@@ -45,7 +45,7 @@ export const active: Lesson[] = [
     kind: 'roleplay',
     roleplay: {
       scene: 'Centro de visitantes de Sierra Espuña, un sábado de octubre a las nueve. Megan y su hermano quieren hacer una ruta.',
-      partner: { name: 'Megan', from: 'Toronto, Canadá', avatar: '👩🏼', voice: 'f' },
+      partner: { name: 'Megan', from: 'Toronto, Canadá', avatar: '👩🏼', voice: 'f', accent: 'ca' },
       turns: [
         { npc: 'Hi! We\'d like to do a walk this morning. Nothing too hard.', es: '¡Hola! Queremos hacer una ruta esta mañana. Nada muy difícil.' },
         {

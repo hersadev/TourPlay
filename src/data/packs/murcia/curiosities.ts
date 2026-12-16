@@ -3,7 +3,8 @@ import type { Curiosity } from '../../../types';
 /**
  * Curiosidades de la Región contadas como un guía. Los datos se han elegido por estar bien
  * documentados; donde hay leyenda o cifras discutidas, el texto lo dice («legend has it»,
- * «around», «more than»).
+ * «around», «more than»). Cada dato va en `facts` con su fuente; los que no la tienen todavía
+ * (cifras aproximadas, conocimiento del sector) quedan pendientes y verify los avisa.
  */
 export const curiosities: Curiosity[] = [
   {
@@ -24,6 +25,10 @@ export const curiosities: Curiosity[] = [
       answer: 'New city',
       wrong: ['Old port', 'City of the sun'],
     },
+    facts: [
+      { claim: 'Asdrúbal fundó Qart Hadasht hacia el 227 a. C.; el nombre significa «ciudad nueva».', source: { title: 'Wikipedia: Qart Hadasht', url: 'https://es.wikipedia.org/wiki/Qart_Hadasht' } },
+      { claim: 'Los romanos la llamaron Carthago Nova, «Nueva Cartago».', source: { title: 'Wikipedia: Carthago Nova', url: 'https://es.wikipedia.org/wiki/Carthago_Nova' } },
+    ],
   },
   {
     id: 'murcia-hidden-theatre',
@@ -43,6 +48,11 @@ export const curiosities: Curiosity[] = [
       answer: 'Workers were digging foundations for a building',
       wrong: ['A storm uncovered them', 'Divers found them in the port'],
     },
+    facts: [
+      { claim: 'Durante siglos se construyó encima del teatro, incluida la antigua catedral.', source: { title: 'Wikipedia: Teatro romano de Cartagena', url: 'https://es.wikipedia.org/wiki/Teatro_romano_de_Cartagena' } },
+      { claim: 'Los primeros restos aparecieron en 1988, durante unas obras.', source: { title: 'Wikipedia: Teatro romano de Cartagena', url: 'https://es.wikipedia.org/wiki/Teatro_romano_de_Cartagena' } },
+      { claim: 'El museo es obra de Rafael Moneo y se entra por un pasadizo subterráneo.', source: { title: 'Wikipedia: Teatro romano de Cartagena', url: 'https://es.wikipedia.org/wiki/Teatro_romano_de_Cartagena' } },
+    ],
   },
   {
     id: 'murcia-peral',
@@ -62,6 +72,13 @@ export const curiosities: Curiosity[] = [
       answer: 'In the Naval Museum in Cartagena',
       wrong: ['At the bottom of the sea', 'In a museum in Madrid'],
     },
+    facts: [
+      { claim: 'Isaac Peral era oficial de la Armada nacido en Cartagena.', source: { title: 'Wikipedia: Isaac Peral', url: 'https://es.wikipedia.org/wiki/Isaac_Peral' } },
+      { claim: 'Su submarino se botó en Cádiz en 1888 y funcionaba con baterías eléctricas.', source: { title: 'Wikipedia: Submarino Peral', url: 'https://es.wikipedia.org/wiki/Submarino_Peral' } },
+      { claim: 'Superó las pruebas, incluido un lanzamiento de torpedo en inmersión, pero no se encargaron más.', source: { title: 'Wikipedia: Isaac Peral', url: 'https://es.wikipedia.org/wiki/Isaac_Peral' } },
+      { claim: 'El original se expone en el Museo Naval de Cartagena.', source: { title: 'Wikipedia: Submarino Peral', url: 'https://es.wikipedia.org/wiki/Submarino_Peral' } },
+      { claim: 'El Museo Naval está a pocos minutos a pie de la terminal de cruceros.' },
+    ],
   },
   {
     id: 'murcia-last-to-fall',
@@ -81,6 +98,11 @@ export const curiosities: Curiosity[] = [
       answer: 'It was the main base of the Republican fleet',
       wrong: ['It was the capital of Spain', 'It had the largest airport'],
     },
+    facts: [
+      { claim: 'Cartagena era la principal base de la flota republicana y sufrió numerosos bombardeos.', source: { title: 'Wikipedia: Museo-Refugio de la Guerra Civil', url: 'https://es.wikipedia.org/wiki/Museo-Refugio_de_la_Guerra_Civil' } },
+      { claim: 'Uno de los refugios excavados en el monte es hoy un museo.', source: { title: 'Wikipedia: Museo-Refugio de la Guerra Civil', url: 'https://es.wikipedia.org/wiki/Museo-Refugio_de_la_Guerra_Civil' } },
+      { claim: 'Cartagena fue de las últimas ciudades en caer, a finales de marzo de 1939.', source: { title: 'Wikipedia: Cartagena (España)', url: 'https://es.wikipedia.org/wiki/Cartagena_(España)' } },
+    ],
   },
   {
     id: 'murcia-825',
@@ -100,14 +122,18 @@ export const curiosities: Curiosity[] = [
       answer: 'Abd al-Rahman II',
       wrong: ['The Romans', 'King Alfonso X'],
     },
+    facts: [
+      { claim: 'Murcia se fundó en 825 por orden de Abderramán II, emir de Córdoba, junto al Segura.', source: { title: 'Wikipedia: Abderramán II', url: 'https://es.wikipedia.org/wiki/Abderramán_II' } },
+      { claim: 'Las acequias de época andalusí siguen regando la huerta.', source: { title: 'Wikipedia: Huerta de Murcia', url: 'https://es.wikipedia.org/wiki/Huerta_de_Murcia' } },
+    ],
   },
   {
     id: 'murcia-cathedral-tower',
     place: 'Murcia',
     sector: 'info',
     title: 'La torre que tardó dos siglos',
-    en: "Look up at the bell tower. It's over ninety metres tall, the second tallest bell tower in Spain after the Giralda in Seville. It took more than two hundred years to finish, so you can see several styles as you go up: Renaissance at the bottom, Baroque in the middle and Neoclassical at the top.",
-    es: 'Mirad arriba, al campanario. Mide más de noventa metros: es el segundo campanario más alto de España, después de la Giralda de Sevilla. Se tardó más de doscientos años en terminarlo, así que se ven varios estilos según se sube: renacentista abajo, barroco en el centro y neoclásico arriba.',
+    en: "Look up at the bell tower. It's ninety-three metres tall, and among Spanish cathedrals, only the Giralda in Seville is taller. It took more than two hundred years to finish, so you can see several styles as you go up: Renaissance at the bottom, Baroque in the middle and Neoclassical at the top.",
+    es: 'Mirad arriba, al campanario. Mide noventa y tres metros: entre las catedrales españolas, solo la Giralda de Sevilla es más alta. Se tardó más de doscientos años en terminarlo, así que se ven varios estilos según se sube: renacentista abajo, barroco en el centro y neoclásico arriba.',
     words: [
       { en: 'bell tower', es: 'campanario' },
       { en: 'to take (time)', es: 'tardar' },
@@ -119,6 +145,10 @@ export const curiosities: Curiosity[] = [
       answer: 'It took more than two centuries to build',
       wrong: ['It was rebuilt after an earthquake', 'Each floor belongs to a different church'],
     },
+    facts: [
+      { claim: 'La torre mide 93 metros: es el tercer campanario más alto de España y el segundo entre las catedrales, tras la Giralda.', source: { title: 'Wikipedia: Catedral de Murcia', url: 'https://es.wikipedia.org/wiki/Catedral_de_Murcia' } },
+      { claim: 'Se levantó en más de dos siglos, con cuerpos renacentistas, barrocos y neoclásicos.', source: { title: 'Wikipedia: Catedral de Murcia', url: 'https://es.wikipedia.org/wiki/Catedral_de_Murcia' } },
+    ],
   },
   {
     id: 'murcia-good-men',
@@ -138,6 +168,10 @@ export const curiosities: Curiosity[] = [
       answer: 'Farmers',
       wrong: ['Lawyers from Madrid', 'Priests from the cathedral'],
     },
+    facts: [
+      { claim: 'El Consejo de Hombres Buenos resuelve los conflictos de riego de la huerta; los juicios son orales, rápidos y gratuitos, y los jueces son huertanos.', source: { title: 'Wikipedia: Consejo de Hombres Buenos', url: 'https://es.wikipedia.org/wiki/Consejo_de_Hombres_Buenos' } },
+      { claim: 'La UNESCO lo inscribió en 2009 como Patrimonio Cultural Inmaterial, junto con el Tribunal de las Aguas de Valencia.', source: { title: 'Wikipedia: Consejo de Hombres Buenos', url: 'https://es.wikipedia.org/wiki/Consejo_de_Hombres_Buenos' } },
+    ],
   },
   {
     id: 'murcia-salzillo-crib',
@@ -157,6 +191,11 @@ export const curiosities: Curiosity[] = [
       answer: 'They look like people from eighteenth-century Murcia',
       wrong: ['They are made of gold', 'They move with a machine'],
     },
+    facts: [
+      { claim: 'Salzillo empezó el belén en 1776 por encargo del noble Jesualdo Riquelme.', source: { title: 'Wikipedia: Francisco Salzillo', url: 'https://es.wikipedia.org/wiki/Francisco_Salzillo' } },
+      { claim: 'El belén tiene 556 piezas.', source: { title: 'Wikipedia: Museo Salzillo', url: 'https://es.wikipedia.org/wiki/Museo_Salzillo' } },
+      { claim: 'Las figuras visten como en la huerta murciana del siglo XVIII.', source: { title: 'Wikipedia: Francisco Salzillo', url: 'https://es.wikipedia.org/wiki/Francisco_Salzillo' } },
+    ],
   },
   {
     id: 'murcia-mar-menor-islands',
@@ -176,6 +215,10 @@ export const curiosities: Curiosity[] = [
       answer: 'Because it is very shallow',
       wrong: ['Because of the volcanoes', 'Because it is fresh water'],
     },
+    facts: [
+      { claim: 'El Mar Menor es la mayor laguna salada de España y, por su poca profundidad, se calienta antes que el Mediterráneo.', source: { title: 'Wikipedia: Mar Menor', url: 'https://es.wikipedia.org/wiki/Mar_Menor' } },
+      { claim: 'Sus islas son de origen volcánico; la mayor es la Isla Mayor o del Barón.', source: { title: 'Wikipedia: Isla Mayor (Región de Murcia)', url: 'https://es.wikipedia.org/wiki/Isla_Mayor_(Región_de_Murcia)' } },
+    ],
   },
   {
     id: 'murcia-lo-pagan-mud',
@@ -195,6 +238,10 @@ export const curiosities: Curiosity[] = [
       answer: 'Let it dry and wash it off in the water',
       wrong: ['Leave it on all night', 'Take it home in bottles'],
     },
+    facts: [
+      { claim: 'Los lodos se sacan del fondo de la laguna, junto a las salinas de San Pedro del Pinatar.', source: { title: 'Wikipedia: Lo Pagán', url: 'https://es.wikipedia.org/wiki/Lo_Pagán' } },
+      { claim: 'Se les atribuyen beneficios para la piel y las articulaciones (creencia popular, no probada).', source: { title: 'Wikipedia: Lo Pagán', url: 'https://es.wikipedia.org/wiki/Lo_Pagán' } },
+    ],
   },
   {
     id: 'murcia-cabo-de-palos',
@@ -214,6 +261,10 @@ export const curiosities: Curiosity[] = [
       answer: 'An Italian passenger ship',
       wrong: ['A Spanish submarine', 'A Roman cargo ship'],
     },
+    facts: [
+      { claim: 'El Sirio, un transatlántico italiano con emigrantes hacia Sudamérica, naufragó frente a Cabo de Palos en 1906.', source: { title: 'Wikipedia: Sirio (1883)', url: 'https://es.wikipedia.org/wiki/Sirio_(1883)' } },
+      { claim: 'La zona es reserva marina (Cabo de Palos e Islas Hormigas) y el buceo está regulado.', source: { title: 'Wikipedia: Sirio (1883)', url: 'https://es.wikipedia.org/wiki/Sirio_(1883)' } },
+    ],
   },
   {
     id: 'murcia-paparajote',
@@ -233,25 +284,32 @@ export const curiosities: Curiosity[] = [
       answer: 'The lemon leaf',
       wrong: ['The sugar', 'The batter'],
     },
+    facts: [
+      { claim: 'El paparajote es una hoja de limonero rebozada, frita y con azúcar y canela; la hoja no se come.', source: { title: 'Wikipedia: Paparajotes', url: 'https://es.wikipedia.org/wiki/Paparajotes' } },
+    ],
   },
   {
     id: 'murcia-asiatico',
     place: 'Cartagena',
     sector: 'food',
     title: 'El asiático, café de puerto',
-    en: "In Cartagena, a coffee can be a whole ceremony. An asiático is served in a special glass: first condensed milk, then brandy and Licor 43, then hot coffee, with a little cinnamon, lemon peel and a few coffee beans on top. Many people say it was invented for sailors in the port. It's definitely not a breakfast drink!",
-    es: 'En Cartagena, un café puede ser toda una ceremonia. El asiático se sirve en un vaso especial: primero leche condensada, luego coñac y Licor 43, después café caliente, con un poco de canela, corteza de limón y unos granos de café por encima. Mucha gente dice que se inventó para los marineros del puerto. ¡Desde luego, no es una bebida para desayunar!',
+    en: "In Cartagena, a coffee can be a whole ceremony. An asiático is served in a special glass: first condensed milk, then brandy and Licor 43, then hot coffee, with a little cinnamon, lemon peel and a few coffee beans on top. Nobody agrees on where the name comes from, and locals love arguing about it. It's definitely not a breakfast drink!",
+    es: 'En Cartagena, un café puede ser toda una ceremonia. El asiático se sirve en un vaso especial: primero leche condensada, luego coñac y Licor 43, después café caliente, con un poco de canela, corteza de limón y unos granos de café por encima. Nadie se pone de acuerdo sobre de dónde viene el nombre, y a los cartageneros les encanta discutirlo. ¡Desde luego, no es una bebida para desayunar!',
     words: [
       { en: 'condensed milk', es: 'leche condensada' },
       { en: 'lemon peel', es: 'corteza de limón' },
       { en: 'coffee beans', es: 'granos de café' },
-      { en: 'sailor', es: 'marinero' },
+      { en: 'to argue about', es: 'discutir sobre' },
     ],
     question: {
       q: 'What goes into the glass first?',
       answer: 'Condensed milk',
       wrong: ['Hot coffee', 'Lemon peel'],
     },
+    facts: [
+      { claim: 'Se sirve en una copa especial con leche condensada, coñac, Licor 43, café, canela, corteza de limón y granos de café.', source: { title: 'Wikipedia: Asiático (café)', url: 'https://es.wikipedia.org/wiki/Asiático_(café)' } },
+      { claim: 'El origen del nombre se discute: hay varias versiones.', source: { title: 'Wikipedia: Asiático (café)', url: 'https://es.wikipedia.org/wiki/Asiático_(café)' } },
+    ],
   },
   {
     id: 'murcia-wine-horses',
@@ -271,6 +329,12 @@ export const curiosities: Curiosity[] = [
       answer: 'Four',
       wrong: ['Two', 'Seven'],
     },
+    facts: [
+      { claim: 'Los Caballos del Vino se celebran el 2 de mayo en Caravaca de la Cruz.', source: { title: 'Wikipedia: Caballos del Vino', url: 'https://es.wikipedia.org/wiki/Caballos_del_Vino' } },
+      { claim: 'Según la leyenda, los templarios rompieron un asedio para llevar vino al castillo.', source: { title: 'Wikipedia: Caballos del Vino', url: 'https://es.wikipedia.org/wiki/Caballos_del_Vino' } },
+      { claim: 'Cada caballo corre con cuatro mozos agarrados a él.', source: { title: 'Wikipedia: Caballos del Vino', url: 'https://es.wikipedia.org/wiki/Caballos_del_Vino' } },
+      { claim: 'La UNESCO los declaró Patrimonio Cultural Inmaterial en 2020.', source: { title: 'Wikipedia: Caballos del Vino', url: 'https://es.wikipedia.org/wiki/Caballos_del_Vino' } },
+    ],
   },
   {
     id: 'murcia-lorca-holy-week',
@@ -290,6 +354,10 @@ export const curiosities: Curiosity[] = [
       answer: 'The whites and the blues',
       wrong: ['The reds and the greens', 'The Romans and the Carthaginians'],
     },
+    facts: [
+      { claim: 'La Semana Santa de Lorca enfrenta a dos cofradías principales, el Paso Blanco y el Paso Azul, con desfiles de caballos, carros y bordados de seda.', source: { title: 'Wikipedia: Semana Santa en Lorca', url: 'https://es.wikipedia.org/wiki/Semana_Santa_en_Lorca' } },
+      { claim: 'Los bordados se exponen todo el año en los museos de las cofradías.', source: { title: 'Wikipedia: Paso Blanco', url: 'https://es.wikipedia.org/wiki/Paso_Blanco' } },
+    ],
   },
   {
     id: 'murcia-cieza-blossom',
@@ -309,6 +377,10 @@ export const curiosities: Curiosity[] = [
       answer: 'The weather',
       wrong: ['The tourists', 'The river'],
     },
+    facts: [
+      { claim: 'A finales de invierno florecen a la vez miles de melocotoneros, albaricoqueros y ciruelos en el valle de Cieza.', source: { title: 'Wikipedia: Cieza', url: 'https://es.wikipedia.org/wiki/Cieza' } },
+      { claim: 'La floración dura unas semanas y depende del tiempo.' },
+    ],
   },
   {
     id: 'murcia-golf-winter',
@@ -328,6 +400,11 @@ export const curiosities: Curiosity[] = [
       answer: 'From October to April',
       wrong: ['July and August', 'Only in spring'],
     },
+    facts: [
+      { claim: 'De octubre a abril el tiempo en la Región es suave y soleado.' },
+      { claim: 'En invierno vienen muchos jugadores del Reino Unido, Irlanda y Escandinavia.' },
+      { claim: 'En julio y agosto bajan los green fees y las salidas tempranas son las primeras en llenarse.' },
+    ],
   },
   {
     id: 'murcia-cruise-steps',
@@ -347,6 +424,10 @@ export const curiosities: Curiosity[] = [
       answer: 'The old town is within walking distance of the ship',
       wrong: ['The buses are too expensive', 'The ship stops inside the theatre'],
     },
+    facts: [
+      { claim: 'La terminal de cruceros está junto a la Muralla del Mar, parte de las murallas de Carlos III, del siglo XVIII.', source: { title: 'Wikipedia: Murallas de Carlos III', url: 'https://es.wikipedia.org/wiki/Murallas_de_Carlos_III' } },
+      { claim: 'El Teatro Romano está a unos quince minutos a pie de la terminal.' },
+    ],
   },
   {
     id: 'murcia-late-phylloxera',
@@ -366,6 +447,10 @@ export const curiosities: Curiosity[] = [
       answer: 'In 1989',
       wrong: ['In the late nineteenth century', 'It never arrived'],
     },
+    facts: [
+      { claim: 'A finales del siglo XIX la filoxera arrasó la mayor parte del viñedo francés.', source: { title: 'Wikipedia: Daktulosphaira vitifoliae', url: 'https://es.wikipedia.org/wiki/Daktulosphaira_vitifoliae' } },
+      { claim: 'Las viñas de Jumilla resistieron, se vendió vino a Francia y la plaga no llegó hasta 1989; se replantó sobre pies resistentes.' },
+    ],
   },
   {
     id: 'murcia-planted-forest',
@@ -385,5 +470,9 @@ export const curiosities: Curiosity[] = [
       answer: 'Heavy rain caused floods',
       wrong: ['There was no water', 'Too many tourists'],
     },
+    facts: [
+      { claim: 'A finales del siglo XIX Sierra Espuña estaba casi desarbolada y las riadas castigaban los valles.', source: { title: 'Wikipedia: Sierra Espuña', url: 'https://es.wikipedia.org/wiki/Sierra_Espuña' } },
+      { claim: 'El ingeniero de montes Ricardo Codorníu dirigió la repoblación y se le conoce como «el apóstol del árbol».', source: { title: 'Wikipedia: Ricardo Codorníu y Stárico', url: 'https://es.wikipedia.org/wiki/Ricardo_Codorníu_y_Stárico' } },
+    ],
   },
 ];

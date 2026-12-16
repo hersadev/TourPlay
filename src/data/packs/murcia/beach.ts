@@ -66,6 +66,7 @@ export const beach: Lesson[] = [
         from: 'Galway, Irlanda',
         avatar: '👩🏻‍🦱',
         voice: 'f',
+        accent: 'ie',
       },
       turns: [
         {

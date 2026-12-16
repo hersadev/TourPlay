@@ -45,7 +45,7 @@ export const mice: Lesson[] = [
     kind: 'roleplay',
     roleplay: {
       scene: 'El Batel, en Cartagena. Enseñas el edificio a Siobhan, que organiza un congreso de trescientas personas para una empresa irlandesa.',
-      partner: { name: 'Siobhan', from: 'Cork, Irlanda', avatar: '👩🏻', voice: 'f' },
+      partner: { name: 'Siobhan', from: 'Cork, Irlanda', avatar: '👩🏻', voice: 'f', accent: 'ie' },
       turns: [
         { npc: 'What a building! Is the main auditorium big enough for three hundred?', es: '¡Qué edificio! ¿Es el auditorio principal lo bastante grande para trescientas personas?' },
         {

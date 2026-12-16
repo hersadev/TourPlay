@@ -1,9 +1,11 @@
 # TourPlay
 
-Inglés profesional para trabajar en turismo, en español y para nivel **B1–B2**. Frases técnicas
-de cada sector, situaciones con clientes en las que se elige la respuesta profesional (y se
-explica por qué las demás no valen), juegos de rol, un glosario técnico y curiosidades del destino
-contadas como lo haría un guía. Se instala como app desde el navegador y funciona sin conexión.
+Inglés profesional para trabajar en turismo, en español, del **A2 al C1** (el grueso, B1–B2).
+Frases técnicas de cada sector, situaciones con clientes en las que se elige la respuesta
+profesional (y se explica por qué las demás no valen), juegos de rol en los que se contesta
+hablando, un glosario técnico, pronunciación de nombres y palabras difíciles, y curiosidades del
+destino contadas como lo haría un guía, con sus fuentes. Se instala como app desde el navegador y
+funciona sin conexión (salvo el reconocimiento de voz).
 
 El contenido tiene dos capas:
 
@@ -35,17 +37,21 @@ locales; al terminarlo todo se gana su sello.
 | ⛑️ Emergencias y salud | Farmacia, médico y urgencias, robos y documentos | Calor, hospitales y farmacias · una cartera robada |
 | 🎤 Congresos y eventos (MICE) | Acreditación, salas y técnica, catering e incentivos | Víctor Villegas y El Batel · visita de inspección |
 
-Y tres habilidades para cualquier sector, solo con núcleo:
+Y habilidades para cualquier sector, solo con núcleo (no las cubren los paquetes):
 
 | Habilidad | Qué se practica |
 |---|---|
 | ☎️ Teléfono y reservas | Atender y pasar llamadas, deletrear con el alfabeto internacional (*B for Bravo*), fechas y precios, confirmar y cancelar |
 | ✉️ Escrito profesional | Correos a clientes, responder reseñas buenas y malas, carteles y descripciones para webs |
 | 🤝 Quejas difíciles y ventas | Calmar a un cliente enfadado, compensar, ofrecer extras sin presionar y *small talk* |
+| 🌍 Clientes de todo el mundo | Estadounidenses (*check*, *restroom*, el *first floor*) y clientes que usan el inglés como idioma común: hablar claro, entender sus falsos amigos (*Can I become a coffee?*) y no tomarse a mal la franqueza. Cuatro juegos de rol: una familia de Ohio, una pareja de Múnich, una neerlandesa y un sueco |
+| 🧳 Primeros pasos (A2) | Itinerario para quien empieza: saludar, números, horas y precios, indicar el camino, pedir que repitan |
+| 🎙️ Guía oficial (C1) | Itinerario para guías: contar con matices (*legend has it*, inversión), llevar al grupo y preguntas delicadas |
 
-El núcleo tiene 51 lecciones, 306 frases y 102 situaciones; el paquete de Murcia, 31 lecciones
-(17 de frases y 14 juegos de rol), 93 frases, 35 situaciones y 20 curiosidades. El glosario tiene
-253 términos, falsos amigos incluidos.
+El núcleo tiene 64 lecciones (60 de frases y 4 juegos de rol), 360 frases y 120 situaciones; el
+paquete de Murcia, 31 lecciones (17 de frases y 14 juegos de rol), 93 frases, 35 situaciones, 20
+curiosidades y 15 nombres con su pronunciación. El glosario tiene 302 términos, falsos amigos
+incluidos.
 
 ```bash
 npm install
@@ -59,21 +65,45 @@ npm run dev      # http://localhost:5176 (también desde el móvil en la misma r
 | `npm run preview` | Sirve el build para probarlo |
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run verify` | **Valida el contenido y simula sesiones y un recorrido completo** |
+| `npm run review-sheet` | Exporta todo el inglés a `review/tourplay-revision.csv` para la revisión nativa (`-- --pending`: solo lo no revisado) |
 | `npm run icons` | Regenera los iconos PNG |
 
 ## Cómo funciona
 
+- **Nivel:** en la bienvenida se elige A2, B1–B2 o C1, o se hace una prueba de 16 preguntas que
+  se para antes si un nivel sale muy mal (`src/data/placement.ts`, `src/engine/placement.ts`).
+  El nivel pone delante su itinerario (Primeros pasos o Guía oficial); todo queda abierto. Se
+  cambia o se repite la prueba desde el Perfil.
 - **Lección de frases:** cada frase se presenta con audio, su término técnico resaltado y una
   nota de uso (registro, británico frente a americano, falsos amigos). Después se reconoce, se
-  construye con fichas, se completa, se escribe el término o se identifica de oído. Entre medias,
-  situaciones de cliente y un ejercicio de parejas con el glosario del sector.
-- **Juego de rol:** una conversación completa en forma de chat con un turista.
+  construye con fichas, se completa, se escribe el término o **la frase entera**, o se
+  identifica de oído. Las frases con versión informal (`src/data/register.ts`) se practican
+  **pasándolas a formal**: se ve cómo lo diría alguien sin tacto y se construye la profesional.
+  Entre medias, situaciones de cliente, parejas con el glosario y, en Teléfono y Primeros pasos,
+  **dictado de números**.
+- **Juego de rol:** una conversación en forma de chat con un cliente que habla con su acento.
+  En tu turno ves las respuestas posibles y **dices en voz alta** la que eliges (reconocimiento
+  de voz, con conexión; si no te entiende, se repite sin contar fallo, y siempre se puede tocar).
+  Al final se **ordena un trozo del diálogo**.
 - **Repaso:** repetición espaciada (1, 3, 7, 14 y 30 días); lo fallado vuelve el mismo día.
-  También hay práctica libre y un *simulacro de mostrador* con situaciones de lecciones hechas.
+  También hay práctica libre, un *simulacro de mostrador* con situaciones de lecciones hechas y
+  un **dictado** de horas, precios, años, teléfonos, fechas y números que se confunden de oído
+  (*fifteen / fifty*), generado en `src/engine/numbers.ts`.
 - **Cuéntalo:** curiosidades de los destinos elegidos escritas como un guía, con audio, traducción,
-  vocabulario y una pregunta de comprensión.
-- La voz es la del propio dispositivo (Web Speech API), en inglés británico si lo hay.
-- El progreso se guarda en `localStorage` (clave `tourplay:v1`, formato v2) y se puede exportar e
+  vocabulario, una pregunta de comprensión y una **grabadora** para contarla tú y volver a
+  escucharte, con el tiempo que tardaría un guía. La grabación no sale del dispositivo.
+- **Pronunciación** (desde el glosario y Cuéntalo): los nombres del destino tal como los dirá un
+  británico, con consejos para que te entienda, y palabras traicioneras (*quay*, *archaeology*,
+  *suite*…). Con el micrófono se comprueba si un oído inglés te entiende.
+- **Voz:** la del propio dispositivo (Web Speech API). Las frases suenan en el inglés de
+  referencia elegido en el Perfil (británico o americano). Cada cliente lleva su acento
+  (`Partner.accent`): los nativos usan una voz de su país si la hay (irlandesa, canadiense…) y los
+  no nativos, una voz de su idioma leyendo en inglés, que es como suena un alemán hablando inglés;
+  si el dispositivo no la tiene, la de referencia.
+- **Ortografía:** la americana (*color*, *center*) se acepta siempre al escribir; con el
+  británico como referencia se avisa de la forma británica (`src/engine/spelling.ts`).
+- El progreso se guarda en `localStorage` (clave `tourplay:v1`, formato v2, con el nivel y los
+  ajustes nuevos como campos opcionales) y se puede exportar e
   importar desde el Perfil. Un progreso guardado con la versión 1 se migra al abrirlo: las frases
   y los juegos de rol que pasaron al paquete de Murcia conservan su repaso
   (`src/engine/migrate.ts`).
@@ -87,16 +117,35 @@ src/
   data/packs/<id>/     un paquete: lecciones locales por sector, curiosidades y nombres propios
   data/index.ts        registro de contenido: núcleo + paquetes cargados
   data/glossary.ts
-  engine/              sesiones, corrección, repaso espaciado, progreso y migración
+  data/register.ts     versiones informales para el ejercicio de pasar a formal
+  data/placement.ts    prueba de nivel
+  data/pronunciation.ts palabras difíciles de pronunciar
+  data/review.ts       lecciones revisadas por un nativo
+  engine/              sesiones, corrección, números, voz, repaso espaciado, progreso y migración
+  services/            voz, reconocimiento de voz, grabadora, almacenamiento
   screens/             pantallas (ruta, sector, sesión, repaso, glosario, curiosidades, perfil)
   components/          ejercicios y piezas de interfaz
 scripts/verify.ts      comprobaciones de contenido y simulación
+scripts/review-sheet.ts exporta el inglés para la revisión nativa
 ```
+
+## Rigor
+
+- **Fuentes:** cada curiosidad lleva sus datos en `facts`, cada uno con su fuente. verify exige
+  que toda cifra del texto (años, fechas) aparezca en algún dato y cuenta los que aún no tienen
+  fuente (cifras aproximadas o conocimiento del sector) como aviso. En la app, bajo cada
+  curiosidad, «Fuentes de los datos» los enseña; los pendientes se marcan como tales.
+- **Revisión nativa:** el inglés lo ha escrito un no nativo. `npm run review-sheet` saca todo
+  (frases, opciones falsas, juegos de rol, versiones informales, curiosidades, glosario) a un CSV
+  con columnas para que el revisor marque y comente; tras corregir, las lecciones revisadas se
+  apuntan en `src/data/review.ts` con revisor y fecha. verify dice cuántas faltan y la app marca
+  las revisadas.
 
 ### Añadir un destino
 
 1. Crear `src/data/packs/<id>/` con un fichero por sector (`export const golf: Lesson[]`, …),
-   `curiosities.ts` e `index.ts`, que exporta por defecto el `Pack` con su lista `placeNames`.
+   `curiosities.ts` (con `facts` y sus fuentes) e `index.ts`, que exporta por defecto el `Pack`
+   con su lista `placeNames` y la pronunciación de sus nombres (`names`).
 2. Darlo de alta en `src/data/packs/meta.ts` (ficha y cargador).
 3. `npm run verify`.
 
